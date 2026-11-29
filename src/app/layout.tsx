@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: 'Forja — Rotina, Fé e Propósito',
   description:
     'Organize sua rotina, foco, finanças e crescimento espiritual em um só lugar.',
+  icons: {
+    icon: '/icon.svg',
+    apple: '/icons/apple-touch-icon.png',
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',

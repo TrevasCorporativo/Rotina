@@ -309,7 +309,7 @@ export function RotinaApp({
         .then(async (sub) => {
           if (sub) return;
           if (Notification.permission === 'granted') {
-            await subscribeToPush().catch(() => {});
+            await subscribeToPush().catch(() => { });
           } else if (Notification.permission === 'default') {
             // Try automatic activation; if browser requires user gesture, show banner
             try {
@@ -320,7 +320,7 @@ export function RotinaApp({
             }
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, []);
 
@@ -357,7 +357,7 @@ export function RotinaApp({
     try {
       if ('serviceWorker' in navigator) {
         const reg = await navigator.serviceWorker.getRegistration();
-        await reg?.update().catch(() => {});
+        await reg?.update().catch(() => { });
       }
 
       await new Promise((r) => setTimeout(r, 420));
@@ -491,8 +491,8 @@ export function RotinaApp({
       const targetDates = payload.recurrence_days?.length
         ? [payload.event_date]
         : payload.event_dates.length > 0
-        ? payload.event_dates
-        : [payload.event_date];
+          ? payload.event_dates
+          : [payload.event_date];
       const rows = targetDates.map((d) => ({
         user_id: profile.id,
         title: payload.title,
@@ -521,8 +521,8 @@ export function RotinaApp({
         payload.recurrence_days?.length
           ? 'Compromisso recorrente adicionado'
           : data.length > 1
-          ? `${data.length} eventos adicionados`
-          : 'Evento adicionado'
+            ? `${data.length} eventos adicionados`
+            : 'Evento adicionado'
       );
     }
   }
@@ -733,8 +733,8 @@ export function RotinaApp({
         e.event_date === todayStr && e.event_time.slice(0, 5) < nowTimeStr
           ? tomorrowStr
           : e.recurrence_days?.length && e.event_time.slice(0, 5) < nowTimeStr
-          ? tomorrowStr
-          : todayStr;
+            ? tomorrowStr
+            : todayStr;
       const nextDate = getNextOccurrenceDate(e, startFrom);
       if (!nextDate) continue;
       if (nextDate === todayStr && e.event_time.slice(0, 5) < nowTimeStr) continue;
@@ -822,8 +822,8 @@ export function RotinaApp({
         n < 1
           ? new Date(y, m - 1, prev + n)
           : n > days
-          ? new Date(y, m + 1, n - days)
-          : new Date(y, m, n);
+            ? new Date(y, m + 1, n - days)
+            : new Date(y, m, n);
       const s = localDate(dt);
       const outside = n < 1 || n > days;
       const dayEvents = events
@@ -1020,9 +1020,8 @@ export function RotinaApp({
     return (
       <div
         key={t.id}
-        className={`task ${t.done ? 'done' : ''} ${
-          overdue || isFailed ? 'overdue task-missed' : ''
-        }`}
+        className={`task ${t.done ? 'done' : ''} ${overdue || isFailed ? 'overdue task-missed' : ''
+          }`}
         onDoubleClick={() => {
           setEditingEvent(null);
           setEditingTask(t);
@@ -1472,24 +1471,24 @@ export function RotinaApp({
                         item.kind === 'finance'
                           ? 'Finanças'
                           : item.kind === 'event'
-                          ? 'Agenda'
-                          : item.kind === 'goal'
-                          ? 'Meta'
-                          : 'Tarefa';
+                            ? 'Agenda'
+                            : item.kind === 'goal'
+                              ? 'Meta'
+                              : 'Tarefa';
                       const whenLabel =
                         item.days === null
                           ? 'Sem prazo'
                           : item.days < 0
-                          ? `Atrasado (${Math.abs(item.days)}d)`
-                          : item.days === 0
-                          ? item.timeStr
-                            ? `Hoje • ${item.timeStr}`
-                            : 'Hoje'
-                          : item.days === 1
-                          ? item.timeStr
-                            ? `Amanhã • ${item.timeStr}`
-                            : 'Amanhã'
-                          : `Em ${item.days}d`;
+                            ? `Atrasado (${Math.abs(item.days)}d)`
+                            : item.days === 0
+                              ? item.timeStr
+                                ? `Hoje • ${item.timeStr}`
+                                : 'Hoje'
+                              : item.days === 1
+                                ? item.timeStr
+                                  ? `Amanhã • ${item.timeStr}`
+                                  : 'Amanhã'
+                                : `Em ${item.days}d`;
                       const isUrgent = item.days !== null && item.days <= 0;
                       const isTomorrow = item.days === 1;
                       return (
@@ -1521,16 +1520,15 @@ export function RotinaApp({
                             />
                           ) : (
                             <span
-                              className={`prio-kind-dot kind-${item.kind} ${
-                                isUrgent ? 'urgent' : isTomorrow ? 'tomorrow' : ''
-                              }`}
+                              className={`prio-kind-dot kind-${item.kind} ${isUrgent ? 'urgent' : isTomorrow ? 'tomorrow' : ''
+                                }`}
                               aria-hidden="true"
                             >
                               {item.kind === 'finance'
                                 ? '$'
                                 : item.kind === 'event'
-                                ? '◷'
-                                : '◎'}
+                                  ? '◷'
+                                  : '◎'}
                             </span>
                           )}
                           <div>
@@ -1538,13 +1536,12 @@ export function RotinaApp({
                             <div className="task-meta">
                               <span className="tag prio-type">{typeLabel}</span>
                               <span
-                                className={`tag ${
-                                  isUrgent
-                                    ? 'high'
-                                    : isTomorrow
+                                className={`tag ${isUrgent
+                                  ? 'high'
+                                  : isTomorrow
                                     ? 'prio-tomorrow'
                                     : 'prio-ok'
-                                }`}
+                                  }`}
                               >
                                 {whenLabel}
                               </span>
@@ -1809,170 +1806,228 @@ export function RotinaApp({
                 <div className="panel">
                   <div className="panel-head">
                     <h2>Calendário</h2>
-                <div className="calendar-toolbar">
-                  <button
-                    className="btn secondary small"
-                    onClick={() =>
-                      setCurrentMonth(
-                        (d) => new Date(d.getFullYear(), d.getMonth() - 1, 1)
-                      )
-                    }
-                  >
-                    ‹
-                  </button>
-                  <strong>
-                    {currentMonth.toLocaleDateString('pt-BR', {
-                      month: 'long',
-                      year: 'numeric',
-                    })}
-                  </strong>
-                  <button
-                    className="btn secondary small"
-                    onClick={() =>
-                      setCurrentMonth(
-                        (d) => new Date(d.getFullYear(), d.getMonth() + 1, 1)
-                      )
-                    }
-                  >
-                    ›
-                  </button>
-                  <button
-                    className="btn secondary small"
-                    onClick={() => {
-                      setCurrentMonth(new Date());
-                      setSelectedDate(todayStr);
-                    }}
-                  >
-                    Hoje
-                  </button>
-                </div>
-              </div>
-
-              <div className="calendar">
-                {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((d) => (
-                  <div key={d} className="dow">
-                    {d}
+                    <div className="calendar-toolbar">
+                      <button
+                        className="btn secondary small"
+                        onClick={() =>
+                          setCurrentMonth(
+                            (d) => new Date(d.getFullYear(), d.getMonth() - 1, 1)
+                          )
+                        }
+                      >
+                        ‹
+                      </button>
+                      <strong>
+                        {currentMonth.toLocaleDateString('pt-BR', {
+                          month: 'long',
+                          year: 'numeric',
+                        })}
+                      </strong>
+                      <button
+                        className="btn secondary small"
+                        onClick={() =>
+                          setCurrentMonth(
+                            (d) => new Date(d.getFullYear(), d.getMonth() + 1, 1)
+                          )
+                        }
+                      >
+                        ›
+                      </button>
+                      <button
+                        className="btn secondary small"
+                        onClick={() => {
+                          setCurrentMonth(new Date());
+                          setSelectedDate(todayStr);
+                        }}
+                      >
+                        Hoje
+                      </button>
+                    </div>
                   </div>
-                ))}
-                {calendarCells.map((cell) => (
-                  <div
-                    key={cell.dateStr}
-                    className={`cell ${cell.outside ? 'out' : ''} ${
-                      cell.dateStr === selectedDate ? 'selected' : ''
-                    }`}
-                    title="Clique 2x para criar evento neste dia"
-                    onClick={() => {
-                      setSelectedDate(cell.dateStr);
-                      setCurrentMonth(new Date(`${cell.dateStr}T12:00:00`));
-                    }}
-                    onDoubleClick={() => {
-                      setSelectedDate(cell.dateStr);
-                      setCurrentMonth(new Date(`${cell.dateStr}T12:00:00`));
-                      setEditingEvent(null);
-                      setModalMode('event');
-                    }}
-                  >
-                    <div className="cell-num">{cell.dayNum}</div>
-                    {cell.holiday && (
-                      <span className="holiday-dot" title={cell.holiday}>
-                        {cell.holiday}
-                      </span>
-                    )}
-                    {cell.dayEvents.slice(0, 2).map((ev) => (
-                      <span
-                        key={ev.id}
-                        className={`event-dot ${isEventOverdue(ev, cell.dateStr) ? 'overdue' : ''}`}
-                        title="Clique 2x para editar este evento"
-                        onDoubleClick={(e) => {
-                          e.stopPropagation();
-                          setEditingEvent(ev);
+
+                  <div className="calendar">
+                    {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((d) => (
+                      <div key={d} className="dow">
+                        {d}
+                      </div>
+                    ))}
+                    {calendarCells.map((cell) => (
+                      <div
+                        key={cell.dateStr}
+                        className={`cell ${cell.outside ? 'out' : ''} ${cell.dateStr === selectedDate ? 'selected' : ''
+                          }`}
+                        title="Clique 2x para criar evento neste dia"
+                        onClick={() => {
+                          setSelectedDate(cell.dateStr);
+                          setCurrentMonth(new Date(`${cell.dateStr}T12:00:00`));
+                        }}
+                        onDoubleClick={() => {
+                          setSelectedDate(cell.dateStr);
+                          setCurrentMonth(new Date(`${cell.dateStr}T12:00:00`));
+                          setEditingEvent(null);
                           setModalMode('event');
                         }}
                       >
-                        <strong>{ev.event_time.slice(0, 5)}</strong>
-                        <span className="event-title-inline"> {ev.title}</span>
-                      </span>
-                    ))}
-                    {cell.dayEvents.length > 2 && (
-                      <span className="event-more-pill">
-                        +{cell.dayEvents.length - 2}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="panel">
-              <div className="panel-head">
-                <h2>
-                  Compromissos ·{' '}
-                  {fmtDate(selectedDate, {
-                    weekday: 'long',
-                    day: '2-digit',
-                    month: 'long',
-                  })}
-                </h2>
-                <button
-                  className="btn secondary small"
-                  onClick={() => setModalMode('event')}
-                >
-                  ＋ Adicionar
-                </button>
-              </div>
-
-              {selectedHoliday && (
-                <div className="holiday-banner">
-                  🎉 Feriado nacional: <strong>{selectedHoliday}</strong>
-                </div>
-              )}
-
-              <div className="agenda-list">
-                {selectedDayEvents.length ? (
-                  selectedDayEvents.map((ev) => (
-                    <div
-                      key={ev.id}
-                      className={`event ${isEventOverdue(ev, selectedDate) ? 'overdue' : ''}`}
-                      style={{ cursor: 'pointer' }}
-                      title="Clique 2x para editar"
-                      onDoubleClick={() => {
-                        setEditingEvent(ev);
-                        setModalMode('event');
-                      }}
-                    >
-                      <div className="event-time">{ev.event_time.slice(0, 5)}</div>
-                      <div className={`event-bar color-${ev.color || 'default'}`} />
-                      <div>
-                        <div className="event-title">{ev.title}</div>
-                        {ev.location && <div className="event-sub">{ev.location}</div>}
-                        {ev.notes && <div className="event-notes">{ev.notes}</div>}
+                        <div className="cell-num">{cell.dayNum}</div>
+                        {cell.holiday && (
+                          <span className="holiday-dot" title={cell.holiday}>
+                            {cell.holiday}
+                          </span>
+                        )}
+                        {cell.dayEvents.slice(0, 2).map((ev) => (
+                          <span
+                            key={ev.id}
+                            className={`event-dot ${isEventOverdue(ev, cell.dateStr) ? 'overdue' : ''}`}
+                            title="Clique 2x para editar este evento"
+                            onDoubleClick={(e) => {
+                              e.stopPropagation();
+                              setEditingEvent(ev);
+                              setModalMode('event');
+                            }}
+                          >
+                            <strong>{ev.event_time.slice(0, 5)}</strong>
+                            <span className="event-title-inline"> {ev.title}</span>
+                          </span>
+                        ))}
+                        {cell.dayEvents.length > 2 && (
+                          <span className="event-more-pill">
+                            +{cell.dayEvents.length - 2}
+                          </span>
+                        )}
                       </div>
-                      <div className="event-actions">
-                        <button
-                          className="event-edit"
-                          title="Editar evento"
-                          onClick={() => {
+                    ))}
+                  </div>
+                </div>
+
+                <div className="panel">
+                  <div className="panel-head">
+                    <h2>
+                      Compromissos ·{' '}
+                      {fmtDate(selectedDate, {
+                        weekday: 'long',
+                        day: '2-digit',
+                        month: 'long',
+                      })}
+                    </h2>
+                    <button
+                      className="btn secondary small"
+                      onClick={() => setModalMode('event')}
+                    >
+                      ＋ Adicionar
+                    </button>
+                  </div>
+
+                  {selectedHoliday && (
+                    <div className="holiday-banner">
+                      🎉 Feriado nacional: <strong>{selectedHoliday}</strong>
+                    </div>
+                  )}
+
+                  <div className="agenda-list">
+                    {selectedDayEvents.length ? (
+                      selectedDayEvents.map((ev) => (
+                        <div
+                          key={ev.id}
+                          className={`event ${isEventOverdue(ev, selectedDate) ? 'overdue' : ''}`}
+                          style={{ cursor: 'pointer' }}
+                          title="Clique 2x para editar"
+                          onDoubleClick={() => {
                             setEditingEvent(ev);
                             setModalMode('event');
                           }}
                         >
-                          ✎
-                        </button>
-                        <button
-                          className="task-delete"
-                          title="Excluir evento"
-                          onClick={() => deleteEvent(ev.id)}
-                        >
-                          ×
-                        </button>
+                          <div className="event-time">{ev.event_time.slice(0, 5)}</div>
+                          <div className={`event-bar color-${ev.color || 'default'}`} />
+                          <div>
+                            <div className="event-title">{ev.title}</div>
+                            {ev.location && <div className="event-sub">{ev.location}</div>}
+                            {ev.notes && <div className="event-notes">{ev.notes}</div>}
+                          </div>
+                          <div className="event-actions">
+                            <button
+                              className="event-edit"
+                              title="Editar evento"
+                              onClick={() => {
+                                setEditingEvent(ev);
+                                setModalMode('event');
+                              }}
+                            >
+                              ✎
+                            </button>
+                            <button
+                              className="task-delete"
+                              title="Excluir evento"
+                              onClick={() => deleteEvent(ev.id)}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="empty">Nenhum compromisso nesta data.</div>
+                    )}
+                  </div>
+
+                  {(() => {
+                    const monthDaysWithEvents = calendarCells.filter(
+                      (c) => !c.outside && c.dayEvents.length > 0
+                    );
+                    if (!monthDaysWithEvents.length) return null;
+                    return (
+                      <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--line)' }}>
+                        <div className="eyebrow" style={{ marginBottom: 10 }}>
+                          TODOS OS COMPROMISSOS DO MÊS
+                        </div>
+                        <div className="agenda-list">
+                          {monthDaysWithEvents.map((cell) => (
+                            <div key={`m-${cell.dateStr}`} style={{ marginBottom: 10 }}>
+                              <div
+                                style={{
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  color: cell.dateStr === selectedDate ? 'var(--accent)' : 'var(--muted)',
+                                  marginBottom: 6,
+                                  textTransform: 'capitalize',
+                                  cursor: 'pointer',
+                                }}
+                                onClick={() => setSelectedDate(cell.dateStr)}
+                              >
+                                {fmtDate(cell.dateStr, {
+                                  weekday: 'short',
+                                  day: '2-digit',
+                                  month: 'short',
+                                })}
+                              </div>
+                              {cell.dayEvents.map((ev) => (
+                                <div
+                                  key={`m-${cell.dateStr}-${ev.id}`}
+                                  className={`event ${isEventOverdue(ev, cell.dateStr) ? 'overdue' : ''}`}
+                                  style={{ cursor: 'pointer', marginBottom: 6 }}
+                                  onClick={() => {
+                                    setSelectedDate(cell.dateStr);
+                                    setEditingEvent(ev);
+                                    setModalMode('event');
+                                  }}
+                                >
+                                  <div className="event-time">
+                                    {ev.event_time.slice(0, 5)}
+                                    {ev.end_time ? `–${ev.end_time.slice(0, 5)}` : ''}
+                                  </div>
+                                  <div className={`event-bar color-${ev.color || 'default'}`} />
+                                  <div>
+                                    <div className="event-title">{ev.title}</div>
+                                    {ev.location && <div className="event-sub">{ev.location}</div>}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="empty">Nenhum compromisso nesta data.</div>
-                )}
-              </div>
-            </div>
+                    );
+                  })()}
+                </div>
               </>
             )}
           </section>

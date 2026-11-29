@@ -456,12 +456,13 @@ button {
 
 .btn {
   border: 0;
-  border-radius: 11px;
-  padding: 10px 15px;
+  border-radius: 10px;
+  padding: 8px 13px;
+  font-size: 13px;
   background: var(--accent);
   color: white;
   font-weight: 650;
-  box-shadow: 0 5px 12px rgba(38, 134, 117, 0.16);
+  box-shadow: 0 4px 10px rgba(194, 65, 12, 0.18);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1381,12 +1382,12 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: radial-gradient(circle at 78% 25%, #397f70 0, #205e53 34%, #17483f 78%);
+  background: radial-gradient(circle at 78% 25%, #9a3412 0, #431407 40%, #1c0a04 82%);
   color: #fff;
 }
 
 [data-theme="dark"] .access-showcase {
-  background: radial-gradient(circle at 78% 25%, #23594e 0, #12362f 42%, #0b221e 85%);
+  background: radial-gradient(circle at 78% 25%, #7c2d12 0, #2a1007 45%, #120704 85%);
 }
 
 .access-showcase:before {
@@ -1435,7 +1436,7 @@ button {
   font-size: 10px;
   letter-spacing: 2px;
   font-weight: 800;
-  color: #b8ded2;
+  color: #fdba74;
 }
 
 .access-message h1 {
@@ -1449,7 +1450,7 @@ button {
 .access-message p {
   font-size: 15px;
   line-height: 1.8;
-  color: #d0e5df;
+  color: #fed7aa;
   max-width: 440px;
 }
 
@@ -1476,7 +1477,7 @@ button {
   width: 28px;
   height: 28px;
   margin-bottom: 8px;
-  color: #d8eee6;
+  color: #ffedd5;
 }
 
 .preview-tile strong svg {
@@ -1491,13 +1492,13 @@ button {
 
 .preview-tile span {
   font-size: 10px;
-  color: #c4ded6;
+  color: #fed7aa;
 }
 
 .access-footer {
   position: relative;
   z-index: 1;
-  color: #b6d4cb;
+  color: #fdba74;
   font-size: 11px;
 }
 
@@ -1563,7 +1564,7 @@ button {
 
 .access-field input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(38, 134, 117, 0.14);
+  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.16);
 }
 
 .password-wrap {
@@ -1594,7 +1595,7 @@ button {
   background: var(--accent);
   color: #fff;
   font-weight: 700;
-  box-shadow: 0 7px 16px rgba(38, 134, 117, 0.2);
+  box-shadow: 0 7px 16px rgba(194, 65, 12, 0.25);
 }
 
 .access-submit:disabled {
@@ -2114,13 +2115,19 @@ button {
     font-size: 11px;
   }
   .page-head {
-    align-items: stretch;
-    flex-direction: column;
-    margin-bottom: 16px;
-    gap: 12px;
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
   }
   .page-head > .btn {
-    width: 100%;
+    width: auto;
+    padding: 7px 11px;
+    font-size: 12px;
+    border-radius: 9px;
+    white-space: nowrap;
+    flex-shrink: 0;
     justify-content: center;
   }
   .dashboard-head-btn {
