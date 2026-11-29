@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import * as webpush from 'web-push';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getDailyMotivation, getDailyVerse } from '@/lib/daily-messages';
+import { getDailyVerse } from '@/lib/daily-messages';
 
 function configureVapid() {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -143,7 +143,32 @@ async function handleDispatch(request: Request) {
   let sentDailySummaries = 0;
   let sentDailyInspirations = 0;
 
-  // 1. Dispatch due events (both one-off and unlimited weekly recurring)
+  // Collect due reminders per user so items within ±30 min are grouped into 1 notification
+  const dueRemindersByUser = new Map<
+    string,
+    Array<{
+      kind: 'event' | 'task';
+      label: string;
+      url: string;
+      onSent: () => Promise<void>;
+    }>
+  >();
+
+  const pushDueReminder = (
+    userId: string,
+    item: {
+      kind: 'event' | 'task';
+      label: string;
+      url: string;
+      onSent: () => Promise<void>;
+    }
+  ) => {
+    const list = dueRemindersByUser.get(userId) ?? [];
+    list.push(item);
+    dueRemindersByUser.set(userId, list);
+  };
+
+  // 1. Collect due events (both one-off and unlimited weekly recurring)
   const { data: pendingEvents } = await admin
     .from('events')
     .select(
@@ -157,14 +182,13 @@ async function handleDispatch(request: Request) {
     if (!isRecurring && ev.notified_at) continue;
 
     const prof = profileMap.get(ev.user_id);
-    if (prof && !prof.notify_events) continue;
+    if (!prof || !prof.notify_events) continue;
     const subs = subsByUser.get(ev.user_id);
     if (!subs || subs.length === 0) continue;
 
-    const tz = prof?.timezone || 'America/Sao_Paulo';
+    const tz = prof.timezone || 'America/Sao_Paulo';
     const { dateStr, nowMs } = getLocalClock(tz);
 
-    // Determine target date to evaluate
     let targetDate = ev.event_date;
     if (isRecurring) {
       if (dateStr < ev.event_date) continue;
@@ -183,34 +207,29 @@ async function handleDispatch(request: Request) {
     );
     const staleCutoffMs = eventMs + 12 * 3600_000;
 
-    if (nowMs >= triggerMs && nowMs <= staleCutoffMs) {
+    // Also group any event within 30 minutes of a firing reminder
+    if (nowMs >= triggerMs - 30 * 60_000 && nowMs >= triggerMs && nowMs <= staleCutoffMs) {
       const timeLabel = (ev.event_time || '').slice(0, 5);
-      const bodyParts = [`Às ${timeLabel}`];
-      if (ev.location) bodyParts.push(ev.location);
-      if (ev.notes) bodyParts.push(ev.notes);
-
-      const delivered = await sendToUserDevices(admin, subs, {
-        title: `Compromisso: ${ev.title}`,
-        body: bodyParts.join(' · '),
+      pushDueReminder(ev.user_id, {
+        kind: 'event',
+        label: `${timeLabel} ${ev.title}${ev.location ? ` (${ev.location})` : ''}`,
         url: '/agenda',
-        tag: `event-${ev.id}-${targetDate}`,
+        onSent: async () => {
+          await admin
+            .from('events')
+            .update(
+              isRecurring
+                ? { last_notified_date: targetDate }
+                : { notified_at: new Date().toISOString() }
+            )
+            .eq('id', ev.id);
+          sentEvents++;
+        },
       });
-
-      if (delivered > 0) {
-        await admin
-          .from('events')
-          .update(
-            isRecurring
-              ? { last_notified_date: targetDate }
-              : { notified_at: new Date().toISOString() }
-          )
-          .eq('id', ev.id);
-        sentEvents++;
-      }
     }
   }
 
-  // 2. Dispatch due tasks (supports multiple reminder_presets)
+  // 2. Collect due tasks (supports multiple reminder_presets)
   const { data: pendingTasks } = await admin
     .from('tasks')
     .select(
@@ -223,11 +242,11 @@ async function handleDispatch(request: Request) {
   for (const task of pendingTasks ?? []) {
     if (!task.due_date) continue;
     const prof = profileMap.get(task.user_id);
-    if (prof && !prof.notify_tasks) continue;
+    if (!prof || !prof.notify_tasks) continue;
     const subs = subsByUser.get(task.user_id);
     if (!subs || subs.length === 0) continue;
 
-    const tz = prof?.timezone || 'America/Sao_Paulo';
+    const tz = prof.timezone || 'America/Sao_Paulo';
     const { nowMs } = getLocalClock(tz);
     const taskMs = toPseudoUtcMs(task.due_date, task.due_time || '09:00:00');
     const staleCutoffMs = taskMs + 24 * 3600_000;
@@ -241,7 +260,7 @@ async function handleDispatch(request: Request) {
       : [];
 
     const newlyNotified = [...alreadyNotified];
-    let sentForTask = false;
+    let matched = false;
 
     for (const preset of presets) {
       if (alreadyNotified.includes(preset)) continue;
@@ -253,34 +272,57 @@ async function handleDispatch(request: Request) {
       );
 
       if (nowMs >= triggerMs && nowMs <= staleCutoffMs) {
-        if (!sentForTask) {
-          const delivered = await sendToUserDevices(admin, subs, {
-            title: `Tarefa: ${task.title}`,
-            body: `${task.category}${
-              task.due_time ? ` · ${task.due_time.slice(0, 5)}` : ' · Hoje'
-            }`,
-            url: '/tarefas',
-            tag: `task-${task.id}-${preset}`,
-          });
-          if (delivered > 0) {
-            sentForTask = true;
-            sentTasks++;
-            newlyNotified.push(preset);
-          }
-        } else {
-          newlyNotified.push(preset);
-        }
+        matched = true;
+        newlyNotified.push(preset);
       }
     }
 
-    if (newlyNotified.length > alreadyNotified.length) {
-      await admin
-        .from('tasks')
-        .update({
-          notified_presets: newlyNotified,
-          notified_at: new Date().toISOString(),
-        })
-        .eq('id', task.id);
+    if (matched) {
+      pushDueReminder(task.user_id, {
+        kind: 'task',
+        label: `${task.due_time ? `${task.due_time.slice(0, 5)} ` : ''}${task.title}`,
+        url: '/tarefas',
+        onSent: async () => {
+          await admin
+            .from('tasks')
+            .update({
+              notified_presets: newlyNotified,
+              notified_at: new Date().toISOString(),
+            })
+            .eq('id', task.id);
+          sentTasks++;
+        },
+      });
+    }
+  }
+
+  // Dispatch grouped reminders (1 notification if >=1 items in this ~30min window)
+  for (const [userId, items] of dueRemindersByUser.entries()) {
+    const subs = subsByUser.get(userId);
+    if (!subs || subs.length === 0 || items.length === 0) continue;
+
+    const title =
+      items.length === 1
+        ? items[0].kind === 'event'
+          ? `Compromisso: ${items[0].label}`
+          : `Tarefa: ${items[0].label}`
+        : `Lembretes próximos (${items.length})`;
+    const body =
+      items.length === 1
+        ? 'Toque para abrir e conferir os detalhes.'
+        : items.map((i) => `• ${i.label}`).join('\n');
+
+    const delivered = await sendToUserDevices(admin, subs, {
+      title,
+      body,
+      url: items.length === 1 ? items[0].url : '/',
+      tag: `grouped-reminder-${Date.now()}`,
+    });
+
+    if (delivered > 0) {
+      for (const item of items) {
+        await item.onSent();
+      }
     }
   }
 
@@ -341,9 +383,20 @@ async function handleDispatch(request: Request) {
         summaryParts.push('Tarefas em dia');
       }
 
+      const verse = getDailyVerse(dateStr);
+      const { count: activeLabCount } = await admin
+        .from('recovery_tracks')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', prof.id);
+
+      summaryParts.push(`${verse.reference}: "${verse.text}"`);
+      if ((activeLabCount ?? 0) > 0) {
+        summaryParts.push('Projeto Pessoal: firmeza e mente limpa hoje.');
+      }
+
       const delivered = await sendToUserDevices(admin, subs, {
-        title: `☀️ Bom dia, ${firstName}! Resumo do dia`,
-        body: summaryParts.join(' · '),
+        title: `Bom dia, ${firstName}! Resumo do dia`,
+        body: summaryParts.join('\n'),
         url: '/',
         tag: `daily-summary-${dateStr}`,
       });
@@ -351,56 +404,12 @@ async function handleDispatch(request: Request) {
       if (delivered > 0) {
         await admin
           .from('profiles')
-          .update({ last_daily_summary_date: dateStr })
+          .update({
+            last_daily_summary_date: dateStr,
+            last_daily_inspiration_date: dateStr,
+          })
           .eq('id', prof.id);
         sentDailySummaries++;
-      }
-    }
-
-    const shouldSendInspiration =
-      forceDaily || (hour >= 8 && prof.last_daily_inspiration_date !== dateStr);
-
-    if (shouldSendInspiration) {
-      const motivation = getDailyMotivation(dateStr);
-      const verse = getDailyVerse(dateStr);
-
-      const d1 = await sendToUserDevices(admin, subs, {
-        title: `✨ Mensagem do dia, ${firstName}`,
-        body: motivation,
-        url: '/',
-        tag: `daily-motivation-${dateStr}`,
-      });
-
-      await new Promise((r) => setTimeout(r, 800));
-
-      const d2 = await sendToUserDevices(admin, subs, {
-        title: `📖 Versículo do dia · ${verse.reference}`,
-        body: `"${verse.text}"`,
-        url: '/',
-        tag: `daily-verse-${dateStr}`,
-      });
-
-      const { count: activeLabCount } = await admin
-        .from('recovery_tracks')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', prof.id);
-
-      let d3 = 0;
-      if ((activeLabCount ?? 0) > 0) {
-        await new Promise((r) => setTimeout(r, 800));
-        d3 = await sendToUserDevices(admin, subs, {
-          title: '🛡️ Projeto Pessoal · Check-in de Foco',
-          body: 'Lembre-se do seu propósito hoje: constância, mente limpa e firmeza nas suas decisões.',
-          url: '/laboratorio',
-          tag: `daily-lab-${dateStr}`,
-        });
-      }
-
-      if (d1 > 0 || d2 > 0 || d3 > 0) {
-        await admin
-          .from('profiles')
-          .update({ last_daily_inspiration_date: dateStr })
-          .eq('id', prof.id);
         sentDailyInspirations++;
       }
     }

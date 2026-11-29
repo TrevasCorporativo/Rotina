@@ -45,7 +45,7 @@ export function LoginScreen() {
     <div className="access-screen">
       <section className="access-showcase">
         <div className="access-brand">
-          <BrandLogo variant="light" size={38} /> Modo Sobrevivência
+          <BrandLogo variant="light" size={38} /> Forja
         </div>
         <div className="access-message">
           <div className="access-kicker">ESPAÇO PESSOAL DE LEONARDO</div>

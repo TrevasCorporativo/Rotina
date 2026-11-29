@@ -24,11 +24,11 @@ interface BookSpec {
 
 // Chronological-spiritual order: Gospels first, then Acts/Epistles, then OT chronologically, then Revelation
 const ORDERED_BOOKS: BookSpec[] = [
-  // 1. Evangelhos (Conhecendo Jesus)
-  { abbrev: 'jo', name: 'João', chapters: 21, phase: 'Conhecendo Jesus · Evangelhos', commentary: 'João revela quem Jesus é como o Filho de Deus, o Verbo vivo, a Luz e o Caminho. Leia observando os 7 sinais e os discursos de intimidade com o Pai.' },
+  // 1. Evangelhos (Conhecendo Jesus — Mateus, Marcos, Lucas, João)
+  { abbrev: 'mt', name: 'Mateus', chapters: 28, phase: 'Conhecendo Jesus · Evangelhos', commentary: 'Mateus apresenta Jesus como o Rei prometido e o Mestre do Sermão do Monte. Observe como Ele cumpre as profecias e chama discípulos à obediência real.' },
   { abbrev: 'mc', name: 'Marcos', chapters: 16, phase: 'Conhecendo Jesus · Evangelhos', commentary: 'Marcos mostra Jesus em ação: servo incansável, cheio de autoridade sobre demônios, doenças e tempestades, caminhando decidido até a cruz.' },
   { abbrev: 'lc', name: 'Lucas', chapters: 24, phase: 'Conhecendo Jesus · Evangelhos', commentary: 'Lucas destaca a humanidade e a compaixão de Cristo pelos perdidos, pecadores e necessitados, além da ação do Espírito Santo e da oração.' },
-  { abbrev: 'mt', name: 'Mateus', chapters: 28, phase: 'Conhecendo Jesus · Evangelhos', commentary: 'Mateus apresenta Jesus como o Rei prometido e o Mestre do Sermão do Monte. Observe como Ele cumpre as profecias e chama discípulos à obediência real.' },
+  { abbrev: 'jo', name: 'João', chapters: 21, phase: 'Conhecendo Jesus · Evangelhos', commentary: 'João revela quem Jesus é como o Filho de Deus, o Verbo vivo, a Luz e o Caminho. Leia observando os 7 sinais e os discursos de intimidade com o Pai.' },
 
   // 2. Igreja Primitiva & Cartas (em ordem cronológica aproximada)
   { abbrev: 'atos', name: 'Atos', chapters: 28, phase: 'Igreja Primitiva & Cartas', commentary: 'Atos narra o nascimento e a expansão da Igreja pelo poder do Espírito Santo, de Jerusalém até Roma.' },

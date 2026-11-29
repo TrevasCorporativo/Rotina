@@ -18,7 +18,6 @@ import type {
   BibleHighlight,
   BibleNote,
   CalendarEvent,
-  CourseProgress,
   DevotionalCheckin,
   FinanceExpense,
   FinanceIncome,
@@ -44,19 +43,16 @@ import { GoalsView } from './GoalsView';
 import { LabView } from './LabView';
 import { NotesView } from './NotesView';
 import { ProfileView } from './ProfileView';
-import { SchoolView } from './SchoolView';
 import { TipsView } from './TipsView';
 import { WeekView } from './WeekView';
 
 export type ViewId =
   | 'dashboard'
-  | 'week'
   | 'tasks'
   | 'calendar'
   | 'goals'
   | 'notes'
   | 'lab'
-  | 'school'
   | 'devotional'
   | 'finance'
   | 'tips'
@@ -64,13 +60,11 @@ export type ViewId =
 
 const VIEW_PATHS: Record<ViewId, string> = {
   dashboard: '/',
-  week: '/semana',
   tasks: '/tarefas',
   calendar: '/agenda',
   goals: '/metas',
   notes: '/anotacoes',
   lab: '/laboratorio',
-  school: '/escola',
   devotional: '/devocional',
   finance: '/financeiro',
   tips: '/severino',
@@ -89,7 +83,6 @@ interface RotinaAppProps {
   initialNotes: Note[];
   initialRecoveryTracks: RecoveryTrack[];
   initialRecoveryLogs: RecoveryLog[];
-  initialCourseProgress: CourseProgress[];
   initialDevotionalCheckins: DevotionalCheckin[];
   initialBibleHighlights: BibleHighlight[];
   initialBibleNotes: BibleNote[];
@@ -137,7 +130,6 @@ export function RotinaApp({
   initialNotes,
   initialRecoveryTracks,
   initialRecoveryLogs,
-  initialCourseProgress,
   initialDevotionalCheckins,
   initialBibleHighlights,
   initialBibleNotes,
@@ -154,8 +146,6 @@ export function RotinaApp({
     useState<RecoveryTrack[]>(initialRecoveryTracks);
   const [recoveryLogs, setRecoveryLogs] =
     useState<RecoveryLog[]>(initialRecoveryLogs);
-  const [courseProgress, setCourseProgress] =
-    useState<CourseProgress[]>(initialCourseProgress);
   const [devotionalCheckins, setDevotionalCheckins] = useState<DevotionalCheckin[]>(
     initialDevotionalCheckins
   );
@@ -165,6 +155,7 @@ export function RotinaApp({
   const [bibleNotes, setBibleNotes] = useState<BibleNote[]>(initialBibleNotes);
   const [weeklyBlocks, setWeeklyBlocks] =
     useState<WeeklyBlock[]>(initialWeeklyBlocks);
+  const [agendaTab, setAgendaTab] = useState<'calendar' | 'week'>('calendar');
   const [devotionalAlertOpen, setDevotionalAlertOpen] = useState(false);
   const [financeExpenses, setFinanceExpenses] = useState<FinanceExpense[]>(
     initialFinanceExpenses
@@ -282,13 +273,11 @@ export function RotinaApp({
     const params = new URLSearchParams(window.location.search);
     const v = params.get('view');
     if (
-      v === 'week' ||
       v === 'tasks' ||
       v === 'calendar' ||
       v === 'goals' ||
       v === 'notes' ||
       v === 'lab' ||
-      v === 'school' ||
       v === 'devotional' ||
       v === 'finance' ||
       v === 'tips' ||
@@ -480,6 +469,7 @@ export function RotinaApp({
           event_time: payload.event_time,
           location: payload.location,
           notes: payload.notes,
+          color: payload.color ?? 'default',
           notify_enabled: true,
           notify_minutes_before: payload.notify_minutes_before,
           reminder_preset: payload.reminder_preset,
@@ -510,6 +500,7 @@ export function RotinaApp({
         event_time: payload.event_time,
         location: payload.location,
         notes: payload.notes,
+        color: payload.color ?? 'default',
         notify_enabled: true,
         notify_minutes_before: payload.notify_minutes_before,
         reminder_preset: payload.reminder_preset,
@@ -862,13 +853,11 @@ export function RotinaApp({
 
   const crumbLabel: Record<ViewId, string> = {
     dashboard: 'Visão geral',
-    week: 'Semana',
     tasks: 'Minhas tarefas',
     calendar: 'Agenda',
     goals: 'Metas',
     notes: 'Anotações',
     lab: 'Laboratório',
-    school: 'Escola',
     devotional: 'Devocional',
     finance: 'Financeiro',
     tips: 'Severino',
@@ -1002,15 +991,38 @@ export function RotinaApp({
     return false;
   }
 
+  async function toggleTaskMissed(t: Task) {
+    const supabase = createClient();
+    const nextMissed = !t.missed;
+    setTasks((prev) =>
+      prev.map((item) =>
+        item.id === t.id ? { ...item, missed: nextMissed, done: false } : item
+      )
+    );
+    const { error } = await supabase
+      .from('tasks')
+      .update({ missed: nextMissed, done: false })
+      .eq('id', t.id);
+    if (error) {
+      setTasks((prev) => prev.map((item) => (item.id === t.id ? t : item)));
+      showToast('Erro ao atualizar tarefa.');
+    } else if (nextMissed) {
+      showToast('Marcada como não concluída.');
+    }
+  }
+
   function renderTaskItem(t: Task) {
     const prioLabel =
       t.priority === 'high' ? 'Alta' : t.priority === 'medium' ? 'Média' : 'Baixa';
     const overdue = isTaskOverdue(t);
+    const isFailed = Boolean(t.missed) && !t.done;
 
     return (
       <div
         key={t.id}
-        className={`task ${t.done ? 'done' : ''} ${overdue ? 'overdue' : ''}`}
+        className={`task ${t.done ? 'done' : ''} ${
+          overdue || isFailed ? 'overdue task-missed' : ''
+        }`}
         onDoubleClick={() => {
           setEditingEvent(null);
           setEditingTask(t);
@@ -1033,10 +1045,25 @@ export function RotinaApp({
               {fmtDate(t.due_date)}
               {t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ''}
             </span>
-            <span className={`tag ${t.priority}`}>{prioLabel}</span>
+            {isFailed ? (
+              <span className="tag high">Não concluída</span>
+            ) : (
+              <span className={`tag ${t.priority}`}>{prioLabel}</span>
+            )}
           </div>
         </div>
         <div className="event-actions">
+          {!t.done && (
+            <button
+              type="button"
+              className={`event-edit ${isFailed ? 'active-missed' : ''}`}
+              title={isFailed ? 'Desmarcar não concluída' : 'Marcar como não concluída'}
+              onClick={() => toggleTaskMissed(t)}
+              style={{ color: isFailed ? 'var(--red)' : undefined }}
+            >
+              !
+            </button>
+          )}
           <button
             className="event-edit"
             title="Editar tarefa"
@@ -1087,7 +1114,7 @@ export function RotinaApp({
             title="Menu / Visão geral"
           >
             <BrandLogo size={36} />
-            <span className="brand-text">Modo Sobrevivência</span>
+            <span className="brand-text">Forja</span>
           </button>
           <button
             type="button"
@@ -1109,14 +1136,6 @@ export function RotinaApp({
             >
               <span className="ico">◫</span>
               <span className="nav-text">Visão geral</span>
-            </button>
-            <button
-              className={view === 'week' ? 'active' : ''}
-              onClick={() => setView('week')}
-              title="Semana"
-            >
-              <span className="ico">▥</span>
-              <span className="nav-text">Semana</span>
             </button>
             <button
               className={view === 'tasks' ? 'active' : ''}
@@ -1159,14 +1178,6 @@ export function RotinaApp({
               <span className="nav-text">Laboratório</span>
             </button>
             <button
-              className={view === 'school' ? 'active' : ''}
-              onClick={() => setView('school')}
-              title="Escola"
-            >
-              <span className="ico">▤</span>
-              <span className="nav-text">Escola</span>
-            </button>
-            <button
               className={view === 'devotional' ? 'active' : ''}
               onClick={() => setView('devotional')}
               title="Devocional"
@@ -1195,8 +1206,8 @@ export function RotinaApp({
 
         <div className="sidebar-footer">
           <div className="sidebar-bottom">
-            <strong>Respira. Vai dar certo. Talvez.</strong>
-            <span>Um boleto, uma tarefa e um surto de cada vez.</span>
+            <strong>Forja</strong>
+            <span>Disciplina no secreto, clareza na rotina.</span>
           </div>
 
           <div className="sidebar-user-row">
@@ -1680,29 +1691,6 @@ export function RotinaApp({
           </section>
         )}
 
-        {view === 'week' && (
-          <WeekView
-            userId={profile.id}
-            todayStr={todayStr}
-            tasks={tasks}
-            events={events}
-            weeklyBlocks={weeklyBlocks}
-            onTasksChange={setTasks}
-            onEventsChange={setEvents}
-            onWeeklyBlocksChange={setWeeklyBlocks}
-            onToggleTask={toggleTask}
-            onEditTask={(t) => {
-              setEditingTask(t);
-              setModalMode('task');
-            }}
-            onEditEvent={(ev) => {
-              setEditingEvent(ev);
-              setModalMode('event');
-            }}
-            onToast={showToast}
-          />
-        )}
-
         {view === 'tasks' && (
           <section>
             <div className="page-head">
@@ -1767,17 +1755,60 @@ export function RotinaApp({
                 <div className="eyebrow">SEU TEMPO, BEM PLANEJADO</div>
                 <h1>Agenda</h1>
                 <p className="subtitle">
-                  Visualize seus compromissos, feriados e planeje os próximos dias.
+                  Compromissos, semana e rotina em um só lugar.
                 </p>
               </div>
-              <button className="btn" onClick={() => setModalMode('event')}>
-                ＋ Novo evento
+              {agendaTab === 'calendar' && (
+                <button className="btn" onClick={() => setModalMode('event')}>
+                  ＋ Novo evento
+                </button>
+              )}
+            </div>
+
+            <div className="filter-row" style={{ marginBottom: 14 }}>
+              <button
+                type="button"
+                className={`chip ${agendaTab === 'calendar' ? 'active' : ''}`}
+                onClick={() => setAgendaTab('calendar')}
+              >
+                Calendário
+              </button>
+              <button
+                type="button"
+                className={`chip ${agendaTab === 'week' ? 'active' : ''}`}
+                onClick={() => setAgendaTab('week')}
+              >
+                Semana &amp; Rotina
               </button>
             </div>
 
-            <div className="panel">
-              <div className="panel-head">
-                <h2>Calendário</h2>
+            {agendaTab === 'week' ? (
+              <WeekView
+                embedded
+                userId={profile.id}
+                todayStr={todayStr}
+                tasks={tasks}
+                events={events}
+                weeklyBlocks={weeklyBlocks}
+                onTasksChange={setTasks}
+                onEventsChange={setEvents}
+                onWeeklyBlocksChange={setWeeklyBlocks}
+                onToggleTask={toggleTask}
+                onEditTask={(t) => {
+                  setEditingTask(t);
+                  setModalMode('task');
+                }}
+                onEditEvent={(ev) => {
+                  setEditingEvent(ev);
+                  setModalMode('event');
+                }}
+                onToast={showToast}
+              />
+            ) : (
+              <>
+                <div className="panel">
+                  <div className="panel-head">
+                    <h2>Calendário</h2>
                 <div className="calendar-toolbar">
                   <button
                     className="btn secondary small"
@@ -1910,12 +1941,10 @@ export function RotinaApp({
                       }}
                     >
                       <div className="event-time">{ev.event_time.slice(0, 5)}</div>
-                      <div className="event-bar" />
+                      <div className={`event-bar color-${ev.color || 'default'}`} />
                       <div>
                         <div className="event-title">{ev.title}</div>
-                        <div className="event-sub">
-                          {ev.location || 'Sem local informado'}
-                        </div>
+                        {ev.location && <div className="event-sub">{ev.location}</div>}
                         {ev.notes && <div className="event-notes">{ev.notes}</div>}
                       </div>
                       <div className="event-actions">
@@ -1944,6 +1973,8 @@ export function RotinaApp({
                 )}
               </div>
             </div>
+              </>
+            )}
           </section>
         )}
 
@@ -1974,15 +2005,6 @@ export function RotinaApp({
             logs={recoveryLogs}
             onTracksChange={setRecoveryTracks}
             onLogsChange={setRecoveryLogs}
-            onToast={showToast}
-          />
-        )}
-
-        {view === 'school' && (
-          <SchoolView
-            userId={profile.id}
-            progress={courseProgress}
-            onProgressChange={setCourseProgress}
             onToast={showToast}
           />
         )}
@@ -2048,11 +2070,11 @@ export function RotinaApp({
         )}
 
         <footer className="site-version-footer">
-          Modo Sobrevivência · v1.4.0
+          Forja · v2.0
         </footer>
       </main>
 
-      {/* Mobile Bottom Navigation (5 items, Início highlighted in green center) */}
+      {/* Mobile Bottom Navigation */}
       <nav className="mobile-bottom-nav" aria-label="Navegação mobile">
         <button
           className={view === 'devotional' ? 'active' : ''}
@@ -2085,11 +2107,11 @@ export function RotinaApp({
           <small>Agenda</small>
         </button>
         <button
-          className={view === 'week' ? 'active' : ''}
-          onClick={() => setView('week')}
+          className={view === 'tasks' ? 'active' : ''}
+          onClick={() => setView('tasks')}
         >
-          <span>▥</span>
-          <small>Semana</small>
+          <span>☑</span>
+          <small>Tarefas</small>
         </button>
       </nav>
 
@@ -2105,7 +2127,7 @@ export function RotinaApp({
             <div className="sidebar-top" style={{ marginBottom: 18 }}>
               <div className="brand">
                 <BrandLogo size={34} />
-                <span>Modo Sobrevivência</span>
+                <span>Forja</span>
               </div>
               <button
                 type="button"
@@ -2125,13 +2147,6 @@ export function RotinaApp({
               >
                 <span className="ico">◫</span>
                 <span>Visão geral</span>
-              </button>
-              <button
-                className={view === 'week' ? 'active' : ''}
-                onClick={() => setView('week')}
-              >
-                <span className="ico">▥</span>
-                <span>Semana</span>
               </button>
               <button
                 className={view === 'tasks' ? 'active' : ''}
@@ -2167,13 +2182,6 @@ export function RotinaApp({
               >
                 <span className="ico">◈</span>
                 <span>Laboratório</span>
-              </button>
-              <button
-                className={view === 'school' ? 'active' : ''}
-                onClick={() => setView('school')}
-              >
-                <span className="ico">▤</span>
-                <span>Escola</span>
               </button>
               <button
                 className={view === 'devotional' ? 'active' : ''}
@@ -2349,9 +2357,9 @@ export function RotinaApp({
           }}
         >
           <div className="modal recado-modal">
-            <div className="recado-badge">RECADO DO DIA</div>
+            <div className="recado-badge">FORJA · NOTIFICAÇÃO</div>
             <div className="modal-head" style={{ marginBottom: 12 }}>
-              <h2>{recadoModal.title}</h2>
+              <h2 style={{ fontSize: 19 }}>{recadoModal.title}</h2>
               <button
                 className="close"
                 type="button"

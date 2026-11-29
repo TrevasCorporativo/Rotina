@@ -461,7 +461,7 @@ export function FinanceView({
       <div className="print-sheet" aria-hidden="true">
         <h1>Panorama Financeiro · {formatMonthLabel(selectedMonth)}</h1>
         <p className="print-sub">
-          Modo Sobrevivência · Gerado em {new Date().toLocaleString('pt-BR')}
+          Forja · Gerado em {new Date().toLocaleString('pt-BR')}
         </p>
         <div className="print-cards">
           <div>

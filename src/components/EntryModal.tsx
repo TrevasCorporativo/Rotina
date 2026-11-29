@@ -26,6 +26,7 @@ export interface NewEventPayload {
   event_time: string;
   location: string | null;
   notes: string | null;
+  color?: string | null;
   notify_enabled: boolean;
   notify_minutes_before: number;
   reminder_preset: string;
@@ -140,6 +141,7 @@ export function EntryModal({
   );
   const [location, setLocation] = useState(editingEvent?.location ?? '');
   const [notes, setNotes] = useState(editingEvent?.notes ?? '');
+  const [eventColor, setEventColor] = useState(editingEvent?.color ?? 'default');
   const [reminderChoice, setReminderChoice] = useState(() =>
     getInitialReminder(editingEvent, mode)
   );
@@ -249,6 +251,7 @@ export function EntryModal({
           event_time: time || '09:00',
           location: location.trim() || null,
           notes: notes.trim() || null,
+          color: eventColor,
           notify_enabled: true,
           notify_minutes_before: minutesBefore,
           reminder_preset: preset,
@@ -559,6 +562,22 @@ export function EntryModal({
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="field">
+                <label htmlFor="entryEventColor">Cor do compromisso</label>
+                <select
+                  id="entryEventColor"
+                  value={eventColor}
+                  onChange={(e) => setEventColor(e.target.value)}
+                >
+                  <option value="default">Padrão</option>
+                  <option value="blue">Azul Aço (Trabalho)</option>
+                  <option value="amber">Âmbar (Terapia / Saúde)</option>
+                  <option value="purple">Roxo (Estudos)</option>
+                  <option value="green">Verde (Pessoal)</option>
+                  <option value="red">Vermelho (Urgente)</option>
+                </select>
               </div>
 
               <div className="field">

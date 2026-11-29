@@ -96,7 +96,10 @@ export function NotesView({
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    const cleanTitle = title.trim() || (imageUrl ? 'Anotação com foto' : '');
+    const cleanTitle =
+      title.trim() ||
+      content.trim().slice(0, 48) ||
+      (imageUrl ? 'Anotação com foto' : '');
     if (!cleanTitle) {
       onToast('Digite um título ou conteúdo para a anotação.');
       return;
@@ -140,7 +143,11 @@ export function NotesView({
           .single();
 
         if (error || !data) {
-          onToast('Erro ao salvar anotação. Verifique se a tabela notes existe no banco.');
+          onToast(
+            error?.message
+              ? `Erro ao salvar: ${error.message}`
+              : 'Erro ao salvar anotação.'
+          );
           return;
         }
         onNotesChange((prev) => [data as Note, ...prev]);

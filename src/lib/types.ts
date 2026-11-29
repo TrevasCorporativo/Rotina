@@ -24,6 +24,7 @@ export interface Task {
   end_time?: string | null;
   priority: Priority;
   done: boolean;
+  missed?: boolean;
   notify_enabled: boolean;
   reminder_preset?: string;
   reminder_presets?: string[];
@@ -106,6 +107,7 @@ export interface CalendarEvent {
   event_date: string;
   event_time: string;
   end_time?: string | null;
+  color?: string | null;
   location: string | null;
   notes: string | null;
   category: string;
@@ -270,6 +272,7 @@ export interface WeeklyBlock {
   title: string;
   start_time: string;
   end_time: string | null;
+  color?: string | null;
   weekdays: number[];
   created_at: string;
 }

@@ -2,13 +2,13 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Modo Sobrevivência — Gestão da vida adulta',
-    short_name: 'Sobrevivência',
-    description: 'Organize tarefas, compromissos e sua rotina pessoal com privacidade e lembretes.',
+    name: 'Forja — Rotina, Fé e Propósito',
+    short_name: 'Forja',
+    description: 'Organize sua rotina, foco, finanças e crescimento espiritual.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f5f6f8',
-    theme_color: '#268675',
+    background_color: '#0b0f14',
+    theme_color: '#2563eb',
     orientation: 'portrait-primary',
     icons: [
       {

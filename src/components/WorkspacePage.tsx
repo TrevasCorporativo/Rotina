@@ -23,7 +23,6 @@ async function WorkspaceLoader({ initialView }: { initialView: ViewId }) {
       initialNotes={data.notes}
       initialRecoveryTracks={data.recoveryTracks}
       initialRecoveryLogs={data.recoveryLogs}
-      initialCourseProgress={data.courseProgress}
       initialDevotionalCheckins={data.devotionalCheckins}
       initialBibleHighlights={data.bibleHighlights}
       initialBibleNotes={data.bibleNotes}

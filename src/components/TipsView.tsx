@@ -394,24 +394,53 @@ export function TipsView({
     setMessages((prev) => [...prev, { role: 'user', text, imageUrl: imgToSend }]);
     setThinking(true);
 
-    const [reply] = await Promise.all([
-      processCopilotCommand(text, {
-        userId,
-        firstName,
-        todayStr,
-        currentMonthKey,
-        metrics: analysis.metrics,
-        topInsightTitle: analysis.insights[0]?.title,
-        imageDataUrl: imgToSend,
-        onTaskCreated,
-        onEventCreated,
-        onExpensesCreated,
-        onIncomesCreated,
-        onGoalCreated,
-        onNoteCreated,
-      }),
-      new Promise((r) => setTimeout(r, 300)),
-    ]);
+    const isActionPrompt =
+      Boolean(imgToSend) ||
+      /\b(lanca|lancar|gasto|despesa|receita|salario|tarefa|agenda|evento|compromisso|meta|anota|anotar|anotacao|nota|relatorio|extrato)\b/i.test(
+        text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      );
+
+    let reply = '';
+    if (!isActionPrompt) {
+      try {
+        const contextSummary = `Hoje (${todayStr}): ${analysis.metrics.todayEvents.length} compromissos, ${analysis.metrics.openTasks.length} tarefas abertas (${analysis.metrics.overdueTasks.length} atrasadas), saldo previsto ${formatBRL(analysis.metrics.balance)}, ${analysis.metrics.unpaidExp.length} contas em aberto.`;
+        const res = await fetch('/api/severino', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            history: messages.slice(-8).map((m) => ({ role: m.role, text: m.text })),
+            contextSummary,
+          }),
+        });
+        const aiJson = (await res.json()) as { reply?: string | null };
+        if (aiJson.reply) reply = aiJson.reply;
+      } catch {
+        // fallback to local engine
+      }
+    }
+
+    if (!reply) {
+      const [localReply] = await Promise.all([
+        processCopilotCommand(text, {
+          userId,
+          firstName,
+          todayStr,
+          currentMonthKey,
+          metrics: analysis.metrics,
+          topInsightTitle: analysis.insights[0]?.title,
+          imageDataUrl: imgToSend,
+          onTaskCreated,
+          onEventCreated,
+          onExpensesCreated,
+          onIncomesCreated,
+          onGoalCreated,
+          onNoteCreated,
+        }),
+        new Promise((r) => setTimeout(r, 250)),
+      ]);
+      reply = localReply;
+    }
 
     setMessages((prev) => [...prev, { role: 'assistant', text: reply }]);
     setThinking(false);

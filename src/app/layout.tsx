@@ -8,18 +8,18 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Modo Sobrevivência — Gestão da vida adulta',
+  title: 'Forja — Rotina, Fé e Propósito',
   description:
-    'Organize tarefas, compromissos e sua rotina pessoal com privacidade e notificações.',
+    'Organize sua rotina, foco, finanças e crescimento espiritual em um só lugar.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Sobrevivência',
+    title: 'Forja',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#268675',
+  themeColor: '#2563eb',
   width: 'device-width',
   initialScale: 1,
   minimumScale: 1,

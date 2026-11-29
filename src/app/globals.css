@@ -1,49 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f5f6f8;
+  --bg: #f3f5f8;
   --surface: #ffffff;
-  --surface-2: #f8f9fb;
-  --text: #20242c;
-  --muted: #858c98;
-  --line: #e9ebef;
-  --accent: #268675;
-  --accent-soft: #e7f5f1;
-  --green: #268675;
-  --orange: #df9342;
-  --red: #d65c65;
-  --shadow: 0 8px 28px rgba(28, 34, 48, 0.045);
+  --surface-2: #f7f9fc;
+  --text: #141922;
+  --muted: #6c7787;
+  --line: #e2e7ef;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --green: #16a34a;
+  --orange: #d97706;
+  --red: #dc2626;
+  --shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
   --radius: 18px;
-  --welcome-bg: linear-gradient(115deg, #e8f5f0 0%, #f4faf8 60%, #edf7f4);
-  --welcome-border: #dceee8;
-  --welcome-text: #667c76;
-  --input-bg: #fbfcfd;
-  --cal-out: #fafbfc;
-  --cal-hover: #f5fbf9;
-  --cal-sel: #eef8f5;
+  --welcome-bg: linear-gradient(115deg, #eef4ff 0%, #f7faff 60%, #edf3ff);
+  --welcome-border: #d7e3fc;
+  --welcome-text: #475569;
+  --input-bg: #fbfcfe;
+  --cal-out: #f8fafc;
+  --cal-hover: #eff6ff;
+  --cal-sel: #e0ecff;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0f1419;
-  --surface: #161d24;
-  --surface-2: #1c252e;
+  --bg: #0b0f14;
+  --surface: #121820;
+  --surface-2: #18212c;
   --text: #edf2f7;
-  --muted: #93a0ae;
-  --line: #26313d;
-  --accent: #36a994;
-  --accent-soft: rgba(54, 169, 148, 0.16);
-  --green: #36a994;
-  --orange: #f0a756;
-  --red: #eb737c;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-  --welcome-bg: linear-gradient(115deg, #17332d 0%, #162624 60%, #152b26);
-  --welcome-border: #254b42;
-  --welcome-text: #a8c7be;
-  --input-bg: #11171d;
-  --cal-out: #12181e;
-  --cal-hover: #1b2826;
-  --cal-sel: #18322c;
+  --muted: #8b98a8;
+  --line: #232e3b;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --green: #22c55e;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --welcome-bg: linear-gradient(115deg, #122033 0%, #111924 60%, #142236);
+  --welcome-border: #22344d;
+  --welcome-text: #a5b8d0;
+  --input-bg: #0e141b;
+  --cal-out: #0f141b;
+  --cal-hover: #172333;
+  --cal-sel: #172940;
 }
 
 * {
@@ -3224,4 +3224,74 @@ button {
   .week-strip-btn small {
     display: none;
   }
+}
+
+.task.task-missed {
+  border-color: rgba(239, 68, 68, 0.45);
+  border-left: 3px solid var(--red);
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.task.task-missed .task-title {
+  color: var(--red);
+}
+
+.item-color-blue {
+  border-left: 3px solid #3b82f6 !important;
+}
+.item-color-amber {
+  border-left: 3px solid #f59e0b !important;
+}
+.item-color-purple {
+  border-left: 3px solid #8b5cf6 !important;
+}
+.item-color-green {
+  border-left: 3px solid #22c55e !important;
+}
+.item-color-red {
+  border-left: 3px solid #ef4444 !important;
+}
+
+.event-bar.color-blue {
+  background: #3b82f6 !important;
+}
+.event-bar.color-amber {
+  background: #f59e0b !important;
+}
+.event-bar.color-purple {
+  background: #8b5cf6 !important;
+}
+.event-bar.color-green {
+  background: #22c55e !important;
+}
+.event-bar.color-red {
+  background: #ef4444 !important;
+}
+
+.recado-modal {
+  padding: 24px;
+  border-top: 4px solid var(--accent);
+}
+
+.recado-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  margin-bottom: 10px;
+}
+
+.recado-body {
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }

@@ -7,6 +7,7 @@ import { doesEventOccurOnDate } from '@/lib/recurrence';
 import type { CalendarEvent, Task, WeeklyBlock } from '@/lib/types';
 
 interface WeekViewProps {
+  embedded?: boolean;
   userId: string;
   todayStr: string;
   tasks: Task[];
@@ -38,6 +39,7 @@ function getSundayOfWeek(baseDateStr: string, offsetWeeks: number): Date {
 }
 
 export function WeekView({
+  embedded = false,
   userId,
   todayStr,
   tasks,
@@ -82,6 +84,7 @@ export function WeekView({
   const [formTitle, setFormTitle] = useState('');
   const [formTime, setFormTime] = useState('08:00');
   const [formEndTime, setFormEndTime] = useState('');
+  const [formColor, setFormColor] = useState('blue');
   const [formKind, setFormKind] = useState<'routine' | 'task' | 'event'>('routine');
   const [formDays, setFormDays] = useState<number[]>([activeDay.idx]);
   const [saving, setSaving] = useState(false);
@@ -94,6 +97,7 @@ export function WeekView({
           title: string;
           time: string;
           endTime: string | null;
+          color: string;
           done: boolean;
           block: WeeklyBlock;
         }
@@ -103,6 +107,7 @@ export function WeekView({
           title: string;
           time: string;
           endTime: string | null;
+          color: string;
           done: boolean;
           event: CalendarEvent;
         }
@@ -112,6 +117,7 @@ export function WeekView({
           title: string;
           time: string;
           endTime: string | null;
+          color: string;
           done: boolean;
           task: Task;
         };
@@ -129,6 +135,7 @@ export function WeekView({
             title: b.title,
             time: b.start_time.slice(0, 5),
             endTime: b.end_time ? b.end_time.slice(0, 5) : null,
+            color: b.color || 'default',
             done: false,
             block: b,
           });
@@ -143,6 +150,7 @@ export function WeekView({
             title: ev.title,
             time: ev.event_time.slice(0, 5),
             endTime: ev.end_time ? ev.end_time.slice(0, 5) : null,
+            color: ev.color || 'default',
             done: false,
             event: ev,
           });
@@ -157,6 +165,7 @@ export function WeekView({
             title: t.title,
             time: t.due_time ? t.due_time.slice(0, 5) : '99:99',
             endTime: t.end_time ? t.end_time.slice(0, 5) : null,
+            color: t.missed ? 'red' : 'default',
             done: t.done,
             task: t,
           });
@@ -206,6 +215,7 @@ export function WeekView({
             title,
             start_time: formTime || '08:00',
             end_time: cleanEnd,
+            color: formColor,
             weekdays: formDays,
           })
           .select('*')
@@ -227,6 +237,7 @@ export function WeekView({
             event_date: firstDay.dateStr,
             event_time: formTime || '08:00',
             end_time: cleanEnd,
+            color: formColor,
             recurrence_days: formDays.length > 1 ? formDays : null,
             category: 'Pessoal',
             notify_enabled: true,
@@ -296,14 +307,20 @@ export function WeekView({
 
   return (
     <section className="week-page">
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">PLANEJAMENTO SEMANAL</div>
-          <h1>Semana</h1>
-          <p className="subtitle">
-            {weekOffset === 0 ? `Atual · ${weekRangeLabel}` : weekRangeLabel}
-          </p>
-        </div>
+      <div className="page-head" style={embedded ? { marginBottom: 12 } : undefined}>
+        {!embedded ? (
+          <div>
+            <div className="eyebrow">PLANEJAMENTO SEMANAL</div>
+            <h1>Semana</h1>
+            <p className="subtitle">
+              {weekOffset === 0 ? `Atual · ${weekRangeLabel}` : weekRangeLabel}
+            </p>
+          </div>
+        ) : (
+          <div className="muted" style={{ fontSize: 13, fontWeight: 600 }}>
+            {weekOffset === 0 ? `Semana atual · ${weekRangeLabel}` : weekRangeLabel}
+          </div>
+        )}
         <div className="week-toolbar">
           <button
             type="button"
@@ -381,7 +398,7 @@ export function WeekView({
             dayItems.map((item) => (
               <div
                 key={item.id}
-                className={`task ${item.done ? 'done' : ''}`}
+                className={`task ${item.done ? 'done' : ''} item-color-${item.color}`}
                 style={{ cursor: item.kind === 'routine' ? 'default' : 'pointer' }}
                 onClick={() => {
                   if (item.kind === 'task') onEditTask(item.task);
@@ -540,21 +557,39 @@ export function WeekView({
                 </div>
               </div>
 
-              <div className="field">
-                <label htmlFor="weekKind">Onde salvar</label>
-                <select
-                  id="weekKind"
-                  value={formKind}
-                  onChange={(e) =>
-                    setFormKind(e.target.value as 'routine' | 'task' | 'event')
-                  }
-                >
-                  <option value="routine">
-                    Rotina fixa (só na Semana, não vai pra Agenda)
-                  </option>
-                  <option value="task">Tarefa</option>
-                  <option value="event">Agenda (compromisso)</option>
-                </select>
+              <div className="form-row">
+                <div className="field">
+                  <label htmlFor="weekKind">Onde salvar</label>
+                  <select
+                    id="weekKind"
+                    value={formKind}
+                    onChange={(e) =>
+                      setFormKind(e.target.value as 'routine' | 'task' | 'event')
+                    }
+                  >
+                    <option value="routine">
+                      Rotina fixa (só na Semana, não vai pra Agenda)
+                    </option>
+                    <option value="task">Tarefa</option>
+                    <option value="event">Agenda (compromisso)</option>
+                  </select>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="weekColor">Cor</label>
+                  <select
+                    id="weekColor"
+                    value={formColor}
+                    onChange={(e) => setFormColor(e.target.value)}
+                  >
+                    <option value="default">Padrão</option>
+                    <option value="blue">Azul Aço (Trabalho)</option>
+                    <option value="amber">Âmbar (Terapia / Saúde)</option>
+                    <option value="purple">Roxo (Estudos)</option>
+                    <option value="green">Verde (Pessoal)</option>
+                    <option value="red">Vermelho (Urgente)</option>
+                  </select>
+                </div>
               </div>
 
               <div className="modal-actions">
