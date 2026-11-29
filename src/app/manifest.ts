@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Organize sua rotina, foco, finanças e crescimento espiritual.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0b0f14',
-    theme_color: '#2563eb',
+    background_color: '#0e0b09',
+    theme_color: '#c2410c',
     orientation: 'portrait-primary',
     icons: [
       {

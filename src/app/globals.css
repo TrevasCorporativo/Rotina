@@ -1,49 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f3f5f8;
+  --bg: #f5f3f0;
   --surface: #ffffff;
-  --surface-2: #f7f9fc;
-  --text: #141922;
-  --muted: #6c7787;
-  --line: #e2e7ef;
-  --accent: #2563eb;
-  --accent-soft: rgba(37, 99, 235, 0.1);
+  --surface-2: #f9f7f5;
+  --text: #1a1210;
+  --muted: #78685e;
+  --line: #e8e2db;
+  --accent: #c2410c;
+  --accent-soft: rgba(194, 65, 12, 0.1);
   --green: #16a34a;
   --orange: #d97706;
   --red: #dc2626;
-  --shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+  --shadow: 0 8px 28px rgba(60, 30, 10, 0.08);
   --radius: 18px;
-  --welcome-bg: linear-gradient(115deg, #eef4ff 0%, #f7faff 60%, #edf3ff);
-  --welcome-border: #d7e3fc;
-  --welcome-text: #475569;
-  --input-bg: #fbfcfe;
-  --cal-out: #f8fafc;
-  --cal-hover: #eff6ff;
-  --cal-sel: #e0ecff;
+  --welcome-bg: linear-gradient(115deg, #fff8f3 0%, #fdf5ef 60%, #fff4ee);
+  --welcome-border: #f5d9c8;
+  --welcome-text: #78564a;
+  --input-bg: #fdfaf8;
+  --cal-out: #faf8f6;
+  --cal-hover: #fff1e8;
+  --cal-sel: #ffe4d0;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0f14;
-  --surface: #121820;
-  --surface-2: #18212c;
-  --text: #edf2f7;
-  --muted: #8b98a8;
-  --line: #232e3b;
-  --accent: #3b82f6;
-  --accent-soft: rgba(59, 130, 246, 0.16);
+  --bg: #0e0b09;
+  --surface: #161210;
+  --surface-2: #1c1715;
+  --text: #f0ebe6;
+  --muted: #9e8e82;
+  --line: #2a2420;
+  --accent: #ea580c;
+  --accent-soft: rgba(234, 88, 12, 0.18);
   --green: #22c55e;
   --orange: #f59e0b;
   --red: #ef4444;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --welcome-bg: linear-gradient(115deg, #122033 0%, #111924 60%, #142236);
-  --welcome-border: #22344d;
-  --welcome-text: #a5b8d0;
-  --input-bg: #0e141b;
-  --cal-out: #0f141b;
-  --cal-hover: #172333;
-  --cal-sel: #172940;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --welcome-bg: linear-gradient(115deg, #1f1510 0%, #18120e 60%, #1a140f);
+  --welcome-border: #3a2a1e;
+  --welcome-text: #c4a992;
+  --input-bg: #120f0d;
+  --cal-out: #110e0c;
+  --cal-hover: #231a14;
+  --cal-sel: #2e1f14;
 }
 
 * {
