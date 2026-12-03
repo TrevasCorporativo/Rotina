@@ -2663,6 +2663,94 @@ button {
   color: var(--muted);
 }
 
+.lab-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.lab-side-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lab-hero-panel {
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.lab-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lab-hero-cat {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.lab-hero-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.lab-hero-counter {
+  margin: 18px 0 6px;
+  padding: 18px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.lab-hero-days {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.lab-hero-days span {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: var(--text);
+}
+
+.lab-hero-days small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.lab-hero-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.lab-hero-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 860px) {
+  .lab-split {
+    grid-template-columns: 1fr;
+  }
+}
+
 .lab-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));

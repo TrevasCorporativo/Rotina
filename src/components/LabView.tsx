@@ -456,13 +456,13 @@ export function LabView({
       )}
 
       {activeTrack ? (
-        <>
-          {/* Focused Single-Front Card */}
-          <div className="panel lab-track-card" style={{ marginBottom: 14 }}>
-            <div className="panel-head" style={{ marginBottom: 12 }}>
-              <div className="lab-track-title-wrap">
-                <span className="tag prio-type">{activeTrack.category}</span>
-                <h2 className="lab-track-title">{activeTrack.title}</h2>
+        <div className="lab-split">
+          {/* Coluna 1: Placar Minimalista */}
+          <div className="panel lab-hero-panel">
+            <div className="lab-hero-top">
+              <div>
+                <span className="lab-hero-cat">{activeTrack.category}</span>
+                <h2 className="lab-hero-title">{activeTrack.title}</h2>
               </div>
               <div style={{ display: 'flex', gap: 4 }}>
                 <button
@@ -484,30 +484,18 @@ export function LabView({
               </div>
             </div>
 
-            <div className="lab-streak-box">
-              <div>
-                <div className="lab-streak-num">
-                  <Flame size={19} style={{ color: 'var(--accent)' }} />
-                  <strong>
-                    {streak.days} {streak.days === 1 ? 'dia' : 'dias'}
-                  </strong>
-                  <span>e {streak.hours}h limpo</span>
-                </div>
-                <small className="muted">
-                  Recorde: {Math.max(activeTrack.best_streak_days, streak.days)}d
-                </small>
+            <div className="lab-hero-counter">
+              <div className="lab-hero-days">
+                <Flame size={22} style={{ color: 'var(--accent)' }} />
+                <span>{streak.days}</span>
+                <small>{streak.days === 1 ? 'dia' : 'dias'}</small>
               </div>
-              <button
-                type="button"
-                className={`btn small ${checkedToday ? 'secondary' : ''}`}
-                onClick={() => handleDailyVictory(activeTrack)}
-              >
-                <CheckCircle2 size={14} />
-                {checkedToday ? 'Vencido hoje' : 'Venci hoje'}
-              </button>
+              <div className="lab-hero-meta">
+                {streak.hours}h limpo · Recorde: {Math.max(activeTrack.best_streak_days, streak.days)}d
+              </div>
             </div>
 
-            <div className="progress-wrap" style={{ marginTop: 12, marginBottom: 10 }}>
+            <div className="progress-wrap" style={{ margin: '14px 0' }}>
               <div className="progress-label">
                 <span>{nextMilestone.title}</span>
                 <strong>{milestonePct}%</strong>
@@ -517,91 +505,70 @@ export function LabView({
               </div>
             </div>
 
-            {(activeTrack.why_statement ||
-              activeTrack.triggers ||
-              activeTrack.replacement_action) && (
-                <button
-                  type="button"
-                  className="lab-expand-btn"
-                  onClick={() => setPlanOpen((v) => !v)}
-                >
-                  <span>Plano e gatilhos</span>
-                  {planOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                </button>
-              )}
-
-            {planOpen && (
-              <div style={{ marginTop: 8 }}>
-                {activeTrack.why_statement && (
-                  <div className="lab-detail">
-                    <strong>Meu porquê</strong>
-                    <p>{activeTrack.why_statement}</p>
-                  </div>
-                )}
-                {activeTrack.triggers && (
-                  <div className="lab-detail">
-                    <strong>Gatilhos</strong>
-                    <p>{activeTrack.triggers}</p>
-                  </div>
-                )}
-                {activeTrack.replacement_action && (
-                  <div className="lab-detail">
-                    <strong>Plano de fuga</strong>
-                    <p>{activeTrack.replacement_action}</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="lab-card-actions">
+            <div className="lab-hero-actions">
               <button
                 type="button"
-                className="btn small lab-rescue-btn"
-                onClick={openRescue}
+                className={`btn ${checkedToday ? 'secondary' : ''}`}
+                style={{ flex: 1, justifyContent: 'center' }}
+                onClick={() => handleDailyVictory(activeTrack)}
               >
-                <AlertTriangle size={13} />
-                Estou sendo tentado
+                <CheckCircle2 size={15} />
+                {checkedToday ? 'Confirmado hoje' : 'Confirmar hoje'}
               </button>
               <button
                 type="button"
-                className="btn secondary small"
+                className="btn secondary"
+                style={{ justifyContent: 'center' }}
                 onClick={() => {
                   setRelapseNote('');
                   setRelapseOpen(true);
                 }}
               >
-                Tive uma queda
+                Registrar queda
               </button>
             </div>
+
+            {(activeTrack.why_statement ||
+              activeTrack.triggers ||
+              activeTrack.replacement_action) && (
+              <div style={{ marginTop: 12 }}>
+                <button
+                  type="button"
+                  className="lab-expand-btn"
+                  onClick={() => setPlanOpen((v) => !v)}
+                >
+                  <span>Plano de corte e gatilhos</span>
+                  {planOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {planOpen && (
+                  <div style={{ marginTop: 8 }}>
+                    {activeTrack.why_statement && (
+                      <div className="lab-detail">
+                        <strong>Meu porquê</strong>
+                        <p>{activeTrack.why_statement}</p>
+                      </div>
+                    )}
+                    {activeTrack.triggers && (
+                      <div className="lab-detail">
+                        <strong>Gatilhos</strong>
+                        <p>{activeTrack.triggers}</p>
+                      </div>
+                    )}
+                    {activeTrack.replacement_action && (
+                      <div className="lab-detail">
+                        <strong>Plano de fuga</strong>
+                        <p>{activeTrack.replacement_action}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Sub-tabs for the active front */}
-          <div className="filter-row" style={{ marginBottom: 14 }}>
-            <button
-              type="button"
-              className={`chip ${activeTab === 'overview' ? 'active' : ''}`}
-              onClick={() => setActiveTab('overview')}
-            >
-              Confronto direto
-            </button>
-            <button
-              type="button"
-              className={`chip ${activeTab === 'journal' ? 'active' : ''}`}
-              onClick={() => setActiveTab('journal')}
-            >
-              Diário ({activeLogs.length})
-            </button>
-            <button
-              type="button"
-              className={`chip ${activeTab === 'milestones' ? 'active' : ''}`}
-              onClick={() => setActiveTab('milestones')}
-            >
-              Fases (90d)
-            </button>
-          </div>
-
-          {activeTab === 'overview' && (
-            <div className="panel lab-confront-panel">
+          {/* Coluna 2: Confronto sempre visível + Diário/Fases */}
+          <div className="lab-side-col">
+            <div className="lab-confront-panel">
               <div className="panel-head" style={{ marginBottom: 8 }}>
                 <span className="tag high">{activeCard.pillar}</span>
                 <button
@@ -620,9 +587,25 @@ export function LabView({
                 <p className="lab-confront-verse">{activeCard.verse}</p>
               )}
             </div>
-          )}
 
-          {activeTab === 'journal' && (
+            <div className="filter-row" style={{ marginBottom: 10 }}>
+              <button
+                type="button"
+                className={`chip ${activeTab === 'journal' || activeTab === 'overview' ? 'active' : ''}`}
+                onClick={() => setActiveTab('journal')}
+              >
+                Diário ({activeLogs.length})
+              </button>
+              <button
+                type="button"
+                className={`chip ${activeTab === 'milestones' ? 'active' : ''}`}
+                onClick={() => setActiveTab('milestones')}
+              >
+                Fases (90d)
+              </button>
+            </div>
+
+          {(activeTab === 'journal' || activeTab === 'overview') && (
             <div className="panel">
               <div className="panel-head">
                 <h2>Diário · {activeTrack.title}</h2>
@@ -701,7 +684,8 @@ export function LabView({
               </div>
             </div>
           )}
-        </>
+          </div>
+        </div>
       ) : (
         <div className="panel">
           <div className="panel-head">
