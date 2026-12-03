@@ -853,7 +853,7 @@ export function RotinaApp({
 
   const crumbLabel: Record<ViewId, string> = {
     dashboard: 'Visão geral',
-    tasks: 'Minhas tarefas',
+    tasks: 'Tarefas',
     calendar: 'Agenda',
     goals: 'Metas',
     notes: 'Anotações',
@@ -1060,7 +1060,7 @@ export function RotinaApp({
               onClick={() => toggleTaskMissed(t)}
               style={{ color: isFailed ? 'var(--red)' : undefined }}
             >
-              !
+              ⊘
             </button>
           )}
           <button
@@ -1139,10 +1139,10 @@ export function RotinaApp({
             <button
               className={view === 'tasks' ? 'active' : ''}
               onClick={() => setView('tasks')}
-              title="Minhas tarefas"
+              title="Tarefas"
             >
               <span className="ico">☑</span>
-              <span className="nav-text">Minhas tarefas</span>
+              <span className="nav-text">Tarefas</span>
             </button>
             <button
               className={view === 'calendar' ? 'active' : ''}
@@ -1204,11 +1204,6 @@ export function RotinaApp({
         </div>
 
         <div className="sidebar-footer">
-          <div className="sidebar-bottom">
-            <strong>Forja</strong>
-            <span>Disciplina no secreto, clareza na rotina.</span>
-          </div>
-
           <div className="sidebar-user-row">
             <button
               type="button"
@@ -1693,13 +1688,13 @@ export function RotinaApp({
             <div className="page-head">
               <div>
                 <div className="eyebrow">ORGANIZE E EXECUTE</div>
-                <h1>Minhas tarefas</h1>
+                <h1>Tarefas</h1>
                 <p className="subtitle">
                   Tudo o que você precisa fazer, em um só lugar.
                 </p>
               </div>
               <button
-                className="btn dashboard-head-btn"
+                className="btn"
                 onClick={() => setModalMode('task')}
               >
                 ＋ Nova tarefa
@@ -2208,7 +2203,7 @@ export function RotinaApp({
                 onClick={() => setView('tasks')}
               >
                 <span className="ico">☑</span>
-                <span>Minhas tarefas</span>
+                <span>Tarefas</span>
               </button>
               <button
                 className={view === 'calendar' ? 'active' : ''}

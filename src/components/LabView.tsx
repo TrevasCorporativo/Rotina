@@ -55,7 +55,9 @@ export function LabView({
   const [activeTab, setActiveTab] = useState<'overview' | 'journal' | 'milestones'>(
     'overview'
   );
-  const [cardIdx, setCardIdx] = useState(0);
+  const [cardIdx, setCardIdx] = useState(
+    () => Math.floor(Date.now() / 86400000) % CONFRONTATION_CARDS.length
+  );
   const [planOpen, setPlanOpen] = useState(false);
 
   // Create / Edit modal
@@ -105,10 +107,10 @@ export function LabView({
   const activeCard = CONFRONTATION_CARDS[cardIdx % CONFRONTATION_CARDS.length];
   const rescueCard = CONFRONTATION_CARDS[rescueCardIdx % CONFRONTATION_CARDS.length];
 
-  function openCreate(preset?: 'pornografia' | 'redes') {
+  function openCreate(preset?: 'pureza' | 'redes') {
     setEditingTrack(null);
-    if (preset === 'pornografia') {
-      setTitle('Pornografia');
+    if (preset === 'pureza') {
+      setTitle('Pureza & Olhos');
       setCategory('Pureza');
       setWhyStatement(
         'Honrar a Deus com meu corpo e mente, ser um homem íntegro no secreto e fiel à minha família.'
@@ -247,6 +249,11 @@ export function LabView({
 
     if (logRow) onLogsChange((prev) => [logRow as RecoveryLog, ...prev]);
     onToast('Vitória de hoje confirmada! Continue firme.');
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+      new Notification('Forja · +1 dia limpo 🔥', {
+        body: `${days} dia(s) na sequência em "${track.title}". Não baixe a guarda.`,
+      });
+    }
   }
 
   async function handleOvercomeTemptation() {
@@ -311,6 +318,11 @@ export function LabView({
     if (logRow) onLogsChange((prev) => [logRow as RecoveryLog, ...prev]);
     setRelapseOpen(false);
     setRelapseNote('');
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+      new Notification('Forja · Sequência zerada ⚠️', {
+        body: `Você caiu em "${activeTrack.title}". Levante agora: feche a brecha e recomece firme.`,
+      });
+    }
     onToast('Recomeço registrado. Levante e feche a brecha.');
   }
 
@@ -475,15 +487,15 @@ export function LabView({
             {(activeTrack.why_statement ||
               activeTrack.triggers ||
               activeTrack.replacement_action) && (
-              <button
-                type="button"
-                className="lab-expand-btn"
-                onClick={() => setPlanOpen((v) => !v)}
-              >
-                <span>Plano e gatilhos</span>
-                {planOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-            )}
+                <button
+                  type="button"
+                  className="lab-expand-btn"
+                  onClick={() => setPlanOpen((v) => !v)}
+                >
+                  <span>Plano e gatilhos</span>
+                  {planOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+              )}
 
             {planOpen && (
               <div style={{ marginTop: 8 }}>
@@ -599,17 +611,16 @@ export function LabView({
                   activeLogs.slice(0, 15).map((log) => (
                     <div key={log.id} className="task" style={{ cursor: 'default' }}>
                       <span
-                        className={`prio-kind-dot ${
-                          log.log_type === 'relapse' ? 'urgent' : ''
-                        }`}
+                        className={`prio-kind-dot ${log.log_type === 'relapse' ? 'urgent' : ''
+                          }`}
                       >
                         {log.log_type === 'victory'
                           ? '✓'
                           : log.log_type === 'temptation_overcome'
-                          ? '◈'
-                          : log.log_type === 'relapse'
-                          ? '↻'
-                          : '✎'}
+                            ? '◈'
+                            : log.log_type === 'relapse'
+                              ? '↻'
+                              : '✎'}
                       </span>
                       <div>
                         <div className="task-title" style={{ fontSize: 13 }}>
@@ -644,9 +655,8 @@ export function LabView({
                 {RECOVERY_MILESTONES.map((m) => (
                   <div key={m.days} className="task" style={{ cursor: 'default' }}>
                     <span
-                      className={`prio-kind-dot ${
-                        streak.days >= m.days ? '' : 'prio-type'
-                      }`}
+                      className={`prio-kind-dot ${streak.days >= m.days ? '' : 'prio-type'
+                        }`}
                     >
                       {m.days}d
                     </span>
@@ -673,9 +683,9 @@ export function LabView({
             <button
               type="button"
               className="btn"
-              onClick={() => openCreate('pornografia')}
+              onClick={() => openCreate('pureza')}
             >
-              Iniciar plano: Pornografia
+              Iniciar plano: Pureza &amp; Olhos
             </button>
             <button
               type="button"
@@ -721,7 +731,7 @@ export function LabView({
                   <input
                     id="labTitle"
                     required
-                    placeholder="Ex: Pornografia, Redes sociais..."
+                    placeholder="Ex: Pureza & Olhos, Redes sociais..."
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                   />
