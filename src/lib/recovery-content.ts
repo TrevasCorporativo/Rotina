@@ -1,6 +1,6 @@
 export interface ConfrontationCard {
   id: string;
-  pillar: 'Graça & Temor' | 'Homem & Marido' | 'Família & Honra' | 'Verdade Crua';
+  pillar: 'Graça & Temor' | 'Homem & Caráter' | 'Família & Honra' | 'Verdade Crua';
   title: string;
   message: string;
   verse?: string;
@@ -24,15 +24,15 @@ export const CONFRONTATION_CARDS: ConfrontationCard[] = [
     verse: 'Provérbios 5:21 — "Os caminhos do homem estão diante dos olhos do Senhor, e ele examina todas as suas veredas."',
   },
   {
-    id: 'marido-1',
-    pillar: 'Homem & Marido',
-    title: 'Olhe nos olhos da sua esposa',
+    id: 'carater-1',
+    pillar: 'Homem & Caráter',
+    title: 'Construa hoje o homem que você quer ser',
     message:
-      'Ela confia em você — e você vai entregar seus olhos, seu desejo e sua energia para pixels e estranhos? Isso não é alívio, é traição silenciosa da sua aliança. Seja homem de verdade: honre a mulher que está ao seu lado mesmo quando ela não está olhando.',
+      'Não espere o futuro chegar para começar a ter caráter. Quem não se governa sozinho agora também não vai sustentar uma casa, uma família ou um ministério amanhã. Cada escolha no secreto está moldando o tipo de homem que você está se tornando.',
   },
   {
     id: 'homem-1',
-    pillar: 'Homem & Marido',
+    pillar: 'Homem & Caráter',
     title: 'Homem que não se governa é escravo',
     message:
       'De que adianta ser forte no trabalho ou na frente dos outros se um desejo barato no quarto te coloca de joelhos? Enquanto você obedecer a qualquer impulso da carne, você não está no controle da própria vida. Domine a si mesmo hoje.',
@@ -65,6 +65,50 @@ export const CONFRONTATION_CARDS: ConfrontationCard[] = [
     message:
       'Não adianta chorar depois se você continua levando o celular para o quarto, seguindo perfis que te provocam e ficando sozinho sem fazer nada. Arrependimento sem corte prático é teatro. Ore, mas também corte pela raiz agora.',
     verse: 'Mateus 5:29 — "Se o teu olho direito te faz tropeçar, arranca-o e lança-o fora de ti."',
+  },
+  {
+    id: 'verdade-2',
+    pillar: 'Verdade Crua',
+    title: 'Tédio não é desculpa para sujeira',
+    message:
+      'Muitas vezes não é nem desejo — é tédio, cansaço ou fuga da responsabilidade. Em vez de encarar o que precisa ser feito ou ir descansar de verdade, você busca anestesia barata. Levante da cama, saia do quarto e resolva a sua vida.',
+  },
+  {
+    id: 'carater-2',
+    pillar: 'Homem & Caráter',
+    title: 'Quem manda na sua mente: você ou o algoritmo?',
+    message:
+      'Um feed, uma sugestão ou um anúncio aparece e você obedece como se não tivesse vontade própria. Você foi chamado para reinar sobre os seus impulsos, não para ser guiado pelo que aparece na tela. Assuma o comando.',
+    verse: 'Provérbios 25:28 — "Como cidade derrubada, que não tem muros, assim é o homem que não tem domínio próprio."',
+  },
+  {
+    id: 'graca-4',
+    pillar: 'Graça & Temor',
+    title: 'Não troque paz por 5 minutos de ilusão',
+    message:
+      'Você sabe o quanto custa recuperar a clareza espiritual e a paz na oração depois de cair. Vale a pena vender a sua comunhão com Deus por um prazer que dura minutos e te deixa vazio logo em seguida? Não negocie.',
+  },
+  {
+    id: 'familia-3',
+    pillar: 'Família & Honra',
+    title: 'Guarde os seus olhos antes de dormir',
+    message:
+      'A maioria das quedas acontece tarde da noite, com a luz apagada e o celular na mão. Regra simples de homem firme: celular fora do alcance da cama. Não teste a sua força no horário em que você está mais cansado.',
+  },
+  {
+    id: 'verdade-3',
+    pillar: 'Verdade Crua',
+    title: 'Fugir da tentação é força, não fraqueza',
+    message:
+      'José não ficou debatendo com a tentação — ele correu. Quem fica "só olhando" para provar que é forte já perdeu a batalha. Quando o sinal acender, feche, levante e saia do ambiente na hora.',
+    verse: '2 Timóteo 2:22 — "Foge também das paixões da mocidade e segue a justiça, a fé, o amor e a paz."',
+  },
+  {
+    id: 'carater-3',
+    pillar: 'Homem & Caráter',
+    title: 'Mais um dia limpo vale mais que qualquer conforto',
+    message:
+      'Amanhã de manhã você vai acordar de cabeça erguida ou com peso na consciência? A decisão é tomada agora, nos próximos 60 segundos. Aguente o desconforto do impulso — ele passa, a honra fica.',
   },
 ];
 
