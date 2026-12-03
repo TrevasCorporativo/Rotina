@@ -57,11 +57,12 @@ export function LabView({
     'overview'
   );
   const [cardIdx, setCardIdx] = useState(
-    () => Math.floor(Date.now() / 86400000) % CONFRONTATION_CARDS.length
+    () => Math.floor(Date.now() / 3600000) % CONFRONTATION_CARDS.length
   );
   const [aiCard, setAiCard] = useState<ConfrontationCard | null>(null);
   const [loadingCard, setLoadingCard] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
 
   // Create / Edit modal
   const [modalOpen, setModalOpen] = useState(false);
@@ -407,31 +408,44 @@ export function LabView({
   );
   const checkedToday = activeTrack?.last_checkin_date === todayStr;
 
+  const encouragementPhrase = useMemo(() => {
+    if (streak.days === 0) return 'Hoje é o primeiro passo. Deus está com você.';
+    if (streak.days < 3) return 'Deus vê sua decisão no secreto. Continue firme.';
+    if (streak.days < 7) return 'Deus está orgulhoso de você. Não baixe a guarda.';
+    if (streak.days < 14) return 'Uma semana de honra. Sua mente está ficando mais limpa.';
+    if (streak.days < 30) return 'Você está vencendo batalhas que ninguém vê. Siga firme.';
+    return 'Homem de caráter e domínio próprio. Deus se alegra na sua fidelidade.';
+  }, [streak.days]);
+
+  // Atualiza o confronto automaticamente a cada 1 hora
+  useEffect(() => {
+    if (!activeTrack) return;
+    const id = setInterval(() => {
+      handleNextConfrontation();
+    }, 3600000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTrack?.id]);
+
   return (
     <section className="lab-page">
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">DOMÍNIO PRÓPRIO, FÉ E CARÁTER</div>
-          <h1>Laboratório</h1>
-          <p className="subtitle">
-            Uma frente por vez. Sem desculpas, sem vida dupla.
-          </p>
-        </div>
+      <div className="lab-compact-head">
+        <h2 className="lab-compact-title">Fraquezas</h2>
         <div className="lab-head-actions">
           <button
             type="button"
-            className="btn lab-rescue-btn"
+            className="btn small lab-rescue-btn"
             onClick={openRescue}
           >
-            <AlertTriangle size={14} />
-            Modo Resgate
+            <AlertTriangle size={13} />
+            Resgate
           </button>
           <button
             type="button"
-            className="btn secondary"
+            className="btn secondary small"
             onClick={() => openCreate()}
           >
-            ＋ Nova frente
+            ＋ Nova
           </button>
         </div>
       </div>
@@ -492,6 +506,9 @@ export function LabView({
               </div>
               <div className="lab-hero-meta">
                 {streak.hours}h limpo · Recorde: {Math.max(activeTrack.best_streak_days, streak.days)}d
+              </div>
+              <div className="lab-hero-encouragement">
+                {encouragementPhrase}
               </div>
             </div>
 
@@ -607,21 +624,28 @@ export function LabView({
 
           {(activeTab === 'journal' || activeTab === 'overview') && (
             <div className="panel">
-              <div className="panel-head">
-                <h2>Diário · {activeTrack.title}</h2>
-              </div>
-              <form onSubmit={handleAddReflection} className="lab-journal-form">
-                <input
-                  type="text"
-                  placeholder="Escreva uma oração, alerta ou compromisso..."
-                  value={reflectionText}
-                  onChange={(e) => setReflectionText(e.target.value)}
-                />
-                <button type="submit" className="btn small">
-                  Registrar
-                </button>
-              </form>
-              <div className="task-list">
+              <button
+                type="button"
+                className="lab-expand-btn"
+                onClick={() => setJournalOpen((v) => !v)}
+              >
+                <span>Diário · {activeLogs.length} registro(s) (privado)</span>
+                {journalOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {journalOpen && (
+                <div style={{ marginTop: 12 }}>
+                  <form onSubmit={handleAddReflection} className="lab-journal-form">
+                    <input
+                      type="text"
+                      placeholder="Escreva uma oração, alerta ou compromisso..."
+                      value={reflectionText}
+                      onChange={(e) => setReflectionText(e.target.value)}
+                    />
+                    <button type="submit" className="btn small">
+                      Registrar
+                    </button>
+                  </form>
+                  <div className="task-list">
                 {activeLogs.length ? (
                   activeLogs.slice(0, 15).map((log) => (
                     <div key={log.id} className="task" style={{ cursor: 'default' }}>
@@ -657,7 +681,9 @@ export function LabView({
                     Nenhum registro nessa frente ainda.
                   </div>
                 )}
-              </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
