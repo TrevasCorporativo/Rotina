@@ -15,6 +15,7 @@ import {
   CONFRONTATION_CARDS,
   DEFAULT_RESCUE_ACTIONS,
   RECOVERY_MILESTONES,
+  type ConfrontationCard,
 } from '@/lib/recovery-content';
 import type { RecoveryLog, RecoveryTrack } from '@/lib/types';
 
@@ -58,6 +59,8 @@ export function LabView({
   const [cardIdx, setCardIdx] = useState(
     () => Math.floor(Date.now() / 86400000) % CONFRONTATION_CARDS.length
   );
+  const [aiCard, setAiCard] = useState<ConfrontationCard | null>(null);
+  const [loadingCard, setLoadingCard] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
 
   // Create / Edit modal
@@ -104,7 +107,37 @@ export function LabView({
     [logs, activeTrack]
   );
 
-  const activeCard = CONFRONTATION_CARDS[cardIdx % CONFRONTATION_CARDS.length];
+  const activeCard = aiCard ?? CONFRONTATION_CARDS[cardIdx % CONFRONTATION_CARDS.length];
+
+  async function handleNextConfrontation() {
+    if (loadingCard) return;
+    setLoadingCard(true);
+    try {
+      const days = activeTrack
+        ? computeStreakParts(activeTrack.streak_started_at, Date.now()).days
+        : 0;
+      const res = await fetch('/api/lab/confrontation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trackTitle: activeTrack?.title,
+          streakDays: days,
+        }),
+      });
+      const data = await res.json();
+      if (data && data.title && data.message) {
+        setAiCard(data as ConfrontationCard);
+      } else {
+        setAiCard(null);
+        setCardIdx((i) => (i + 1) % CONFRONTATION_CARDS.length);
+      }
+    } catch {
+      setAiCard(null);
+      setCardIdx((i) => (i + 1) % CONFRONTATION_CARDS.length);
+    } finally {
+      setLoadingCard(false);
+    }
+  }
   const rescueCard = CONFRONTATION_CARDS[rescueCardIdx % CONFRONTATION_CARDS.length];
 
   function openCreate(preset?: 'pureza' | 'redes') {
@@ -574,12 +607,11 @@ export function LabView({
                 <button
                   type="button"
                   className="btn secondary small"
-                  onClick={() =>
-                    setCardIdx((i) => (i + 1) % CONFRONTATION_CARDS.length)
-                  }
+                  disabled={loadingCard}
+                  onClick={handleNextConfrontation}
                 >
                   <RefreshCw size={12} />
-                  Outro confronto
+                  {loadingCard ? 'Gerando...' : 'Outro confronto'}
                 </button>
               </div>
               <h2 className="lab-confront-title">{activeCard.title}</h2>
