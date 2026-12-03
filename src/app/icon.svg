@@ -1,23 +1,32 @@
-<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1a0f08"/>
-      <stop offset="100%" stop-color="#2d1407"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1612"/>
+      <stop offset="100%" stop-color="#0b0807"/>
     </linearGradient>
-    <linearGradient id="flame" x1="20" y1="28" x2="20" y2="10" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#c2410c"/>
-      <stop offset="55%" stop-color="#f97316"/>
-      <stop offset="100%" stop-color="#fbbf24"/>
+    <radialGradient id="glow" cx="50%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#ea580c" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#c2410c" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0b0807" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="outerFlame" x1="256" y1="96" x2="256" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="52%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+    <linearGradient id="innerFlame" x1="256" y1="204" x2="256" y2="396" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="55%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
     </linearGradient>
   </defs>
-  <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#bg)" stroke="rgba(234,88,12,0.35)" stroke-width="1.2"/>
-  <!-- Anvil body -->
-  <rect x="10" y="26" width="20" height="6" rx="2" fill="#7c3600" opacity="0.95"/>
-  <!-- Anvil top -->
-  <path d="M12 26 C12 22 14 21 20 21 C26 21 28.5 22 29 24 L29 26 Z" fill="#9a4500"/>
-  <!-- Anvil horn -->
-  <path d="M12 26 L10 23 C10 22 11 21 12 22 L14 26 Z" fill="#7c3600"/>
-  <!-- Flame -->
-  <path d="M20 28 C17 26 15 23 16 20 C17 17 18 16 17.5 13 C19 15 19.5 16 19 18 C20.5 16 21 13 20.5 10 C23 13 24 16 23 20 C22.5 22 21 24 22 26 C22.5 24 23.5 23 24 21 C25 23 25 26 23 28 Z" fill="url(#flame)"/>
-</svg>
 
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+
+  <!-- Outer Flame -->
+  <path d="M266 96C266 96 364 176 364 282C364 356 315.6 416 256 416C196.4 416 148 356 148 282C148 228 176 184 202 156C200 186 214 206 232 214C224 166 244 122 266 96Z" fill="url(#outerFlame)"/>
+
+  <!-- Inner Core -->
+  <path d="M258 210C258 210 310 254 310 312C310 356 285.8 392 256 392C226.2 392 202 356 202 312C202 280 218 256 234 242C232 260 240 272 250 276C246 248 250 226 258 210Z" fill="url(#innerFlame)"/>
+</svg>
