@@ -1,49 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f5f3f0;
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --surface-2: #f9f7f5;
-  --text: #1a1210;
-  --muted: #78685e;
-  --line: #e8e2db;
-  --accent: #c2410c;
-  --accent-soft: rgba(194, 65, 12, 0.1);
+  --surface-2: #f9fafb;
+  --text: #141922;
+  --muted: #6c7787;
+  --line: #e4e8ef;
+  --accent: #268675;
+  --accent-soft: rgba(38, 134, 117, 0.1);
   --green: #16a34a;
   --orange: #d97706;
   --red: #dc2626;
-  --shadow: 0 8px 28px rgba(60, 30, 10, 0.08);
+  --shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
   --radius: 18px;
-  --welcome-bg: linear-gradient(115deg, #fff8f3 0%, #fdf5ef 60%, #fff4ee);
-  --welcome-border: #f5d9c8;
-  --welcome-text: #78564a;
-  --input-bg: #fdfaf8;
-  --cal-out: #faf8f6;
-  --cal-hover: #fff1e8;
-  --cal-sel: #ffe4d0;
+  --welcome-bg: linear-gradient(115deg, #f0faf7 0%, #f7fbfa 60%, #edf7f4);
+  --welcome-border: #cde9e1;
+  --welcome-text: #3d5c55;
+  --input-bg: #fbfcfe;
+  --cal-out: #f8fafc;
+  --cal-hover: #f0faf7;
+  --cal-sel: #e0f5ef;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0e0b09;
-  --surface: #161210;
-  --surface-2: #1c1715;
-  --text: #f0ebe6;
-  --muted: #9e8e82;
-  --line: #2a2420;
-  --accent: #ea580c;
-  --accent-soft: rgba(234, 88, 12, 0.18);
+  --bg: #0c1015;
+  --surface: #131920;
+  --surface-2: #19222b;
+  --text: #edf2f7;
+  --muted: #8b98a8;
+  --line: #232e3b;
+  --accent: #2fa590;
+  --accent-soft: rgba(47, 165, 144, 0.16);
   --green: #22c55e;
   --orange: #f59e0b;
   --red: #ef4444;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  --welcome-bg: linear-gradient(115deg, #1f1510 0%, #18120e 60%, #1a140f);
-  --welcome-border: #3a2a1e;
-  --welcome-text: #c4a992;
-  --input-bg: #120f0d;
-  --cal-out: #110e0c;
-  --cal-hover: #231a14;
-  --cal-sel: #2e1f14;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --welcome-bg: linear-gradient(115deg, #102420 0%, #111b19 60%, #122622);
+  --welcome-border: #1e3d36;
+  --welcome-text: #a5c9c0;
+  --input-bg: #0f151b;
+  --cal-out: #0f141b;
+  --cal-hover: #152622;
+  --cal-sel: #17302b;
 }
 
 * {
@@ -462,7 +462,7 @@ button {
   background: var(--accent);
   color: white;
   font-weight: 650;
-  box-shadow: 0 4px 10px rgba(194, 65, 12, 0.18);
+  box-shadow: 0 4px 10px rgba(38, 134, 117, 0.16);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1382,12 +1382,12 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: radial-gradient(circle at 78% 25%, #9a3412 0, #431407 40%, #1c0a04 82%);
+  background: radial-gradient(circle at 78% 25%, #397f70 0, #205e53 34%, #17483f 78%);
   color: #fff;
 }
 
 [data-theme="dark"] .access-showcase {
-  background: radial-gradient(circle at 78% 25%, #7c2d12 0, #2a1007 45%, #120704 85%);
+  background: radial-gradient(circle at 78% 25%, #23594e 0, #12362f 42%, #0b221e 85%);
 }
 
 .access-showcase:before {
@@ -1436,7 +1436,7 @@ button {
   font-size: 10px;
   letter-spacing: 2px;
   font-weight: 800;
-  color: #fdba74;
+  color: #b8ded2;
 }
 
 .access-message h1 {
@@ -1450,7 +1450,7 @@ button {
 .access-message p {
   font-size: 15px;
   line-height: 1.8;
-  color: #fed7aa;
+  color: #d0e5df;
   max-width: 440px;
 }
 
@@ -1477,7 +1477,7 @@ button {
   width: 28px;
   height: 28px;
   margin-bottom: 8px;
-  color: #ffedd5;
+  color: #d8eee6;
 }
 
 .preview-tile strong svg {
@@ -1492,13 +1492,13 @@ button {
 
 .preview-tile span {
   font-size: 10px;
-  color: #fed7aa;
+  color: #c4ded6;
 }
 
 .access-footer {
   position: relative;
   z-index: 1;
-  color: #fdba74;
+  color: #b6d4cb;
   font-size: 11px;
 }
 
@@ -1564,7 +1564,7 @@ button {
 
 .access-field input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.16);
+  box-shadow: 0 0 0 3px rgba(38, 134, 117, 0.14);
 }
 
 .password-wrap {
@@ -1595,7 +1595,7 @@ button {
   background: var(--accent);
   color: #fff;
   font-weight: 700;
-  box-shadow: 0 7px 16px rgba(194, 65, 12, 0.25);
+  box-shadow: 0 7px 16px rgba(38, 134, 117, 0.2);
 }
 
 .access-submit:disabled {
@@ -2417,7 +2417,7 @@ button {
     display: grid;
     place-items: center;
     font-size: 21px;
-    box-shadow: 0 6px 16px rgba(194, 65, 12, 0.35);
+    box-shadow: 0 6px 16px rgba(38, 134, 117, 0.35);
     border: 3px solid var(--surface);
   }
   .mobile-bottom-nav button.nav-center-agenda small {
@@ -2690,33 +2690,40 @@ button {
 }
 
 .lab-confront-panel {
-  background: var(--surface);
-  border-color: var(--line);
-  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 2.5px solid var(--accent);
+  border-radius: 14px;
+  padding: 16px 18px;
   margin-bottom: 14px;
 }
 
 .lab-confront-title {
   margin: 0 0 6px;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
 }
 
 .lab-confront-body {
   margin: 0;
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.65;
+  color: var(--text);
 }
 
 .lab-confront-verse {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   font-size: 12px;
   color: var(--accent);
   font-weight: 600;
 }
 
 .lab-track-card {
-  margin-bottom: 0;
+  margin-bottom: 14px;
   min-width: 0;
+  border-radius: 16px;
+  box-shadow: none;
 }
 
 .lab-track-title-wrap {
